@@ -473,9 +473,6 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                             <rect key="frame" x="6" y="8" width="188" height="188"/>
                                             <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                         </imageView>
-                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="large-plus" translatesAutoresizingMaskIntoConstraints="NO" id="wH0-hs-g7y">
-                                            <rect key="frame" x="73" y="75" width="54" height="54"/>
-                                        </imageView>
                                     </subviews>
                                     <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
                                 </view>
@@ -607,7 +604,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                 <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="0.20000000000000001" colorSpace="calibratedRGB"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="237" id="2vP-n7-a5d"/>
-                                    <constraint firstAttribute="height" constant="64" id="fqP-bw-IBG"/>
+                                    <constraint firstAttribute="height" constant="54" id="fqP-bw-IBG"/>
                                 </constraints>
                                 <fontDescription key="fontDescription" type="system" pointSize="19"/>
                                 <state key="normal" title="Get Started!">
@@ -628,7 +625,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         <color key="backgroundColor" white="0.33333333333333331" alpha="1" colorSpace="calibratedWhite"/>
                         <constraints>
                             <constraint firstAttribute="centerX" secondItem="jvE-f8-6kx" secondAttribute="centerX" id="UQn-ad-EWF"/>
-                            <constraint firstItem="l7p-V8-rhg" firstAttribute="top" secondItem="jvE-f8-6kx" secondAttribute="bottom" constant="7" id="eD7-UF-kiW"/>
+                            <constraint firstItem="VYP-BM-iwz" firstAttribute="top" secondItem="jvE-f8-6kx" secondAttribute="bottom" constant="4" id="eD7-UF-kiW"/>
                             <constraint firstItem="l7p-V8-rhg" firstAttribute="top" secondItem="VYP-BM-iwz" secondAttribute="bottom" constant="20" id="iQy-Rz-qnr"/>
                             <constraint firstAttribute="centerX" secondItem="VYP-BM-iwz" secondAttribute="centerX" id="uag-72-VMi"/>
                         </constraints>
@@ -674,7 +671,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="lSl-Ab-KFq">
                                 <rect key="frame" x="0.0" y="407" width="768" height="617"/>
                                 <subviews>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Circuitry is a logic game that helps you understand boolean algebra, logic gates and digital circuits." textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="hRk-6H-ar2">
+                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Learn how digital circuits work by wiring logic gates together." textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="hRk-6H-ar2">
                                         <rect key="frame" x="134" y="259" width="499" height="99"/>
                                         <constraints>
                                             <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="499" id="fSd-7j-0ma"/>
@@ -728,7 +725,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cMc-ch-mPw">
                                 <rect key="frame" x="0.0" y="616" width="768" height="358"/>
                                 <subviews>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Construct solutions to complicated logic gate problems linking AND gates, OR gates, XOR gates, and so on." textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="LqF-H5-SNk">
+                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Drag a wire from an output to an input. Connect the gates to solve each problem." textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="LqF-H5-SNk">
                                         <rect key="frame" x="134" y="130" width="499" height="99"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="499" id="quk-CT-QBI"/>
@@ -789,7 +786,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                 <subviews>
                                     <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="Zx9-i6-yMt" userLabel="Description">
                                         <rect key="frame" x="152" y="2" width="721" height="164"/>
-                                        <string key="text">Progressing through the levels will unlock various logical elements and contraptions which you can use to develop circuits in Playground Mode. This is where things can get interesting!</string>
+                                        <string key="text">Solve problems to unlock new components. In Playground, use them to build and test your own circuits.</string>
                                         <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
                                         <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                         <nil key="highlightedColor"/>

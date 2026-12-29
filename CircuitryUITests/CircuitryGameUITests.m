@@ -377,6 +377,24 @@
     [self captureAppStoreScreenshotNamed:@"04-binary-multiplier" inApp:app];
 }
 
+- (void)testTutorialAndLibraryNavigation
+{
+    self.continueAfterFailure = NO;
+    XCUIApplication *app = [[XCUIApplication alloc] init];
+    app.launchArguments = @[@"-openedBefore", @"NO", @"-CompletedProblemPaths", @"()", @"-AllProblemsUnlocked", @"NO"];
+    [app launch];
+    XCTAssertTrue([app.buttons[@"Next"] waitForExistenceWithTimeout:10]);
+    [app.buttons[@"Next"] tap];
+    [app.buttons[@"Next"] tap];
+    [app.buttons[@"Get Started"] tap];
+    XCTAssertTrue([app.staticTexts[@"0 of 22 solved"] waitForExistenceWithTimeout:10]);
+    XCTAssertEqualObjects(app.staticTexts[@"Build a Three-Input AND"].value, @"Locked");
+    [app.buttons[@"Playground"] tap];
+    XCTAssertTrue(app.staticTexts[@"Create Circuit"].exists);
+    [app.buttons[@"Problems"] tap];
+    [self openProblem:@"Connect an AND Gate" number:1 inApp:app];
+}
+
 - (void)testCompletedProblemGridHasNoLockedCards
 {
     XCUIApplication *app = [[XCUIApplication alloc] init];
@@ -398,7 +416,7 @@
         for (NSString *title in titles) {
             if (app.staticTexts[title].exists) [seen addObject:title];
         }
-        sawLockedCard |= [[app.staticTexts matchingIdentifier:@"Locked"] count] > 0;
+        sawLockedCard |= [[app.staticTexts matchingPredicate:[NSPredicate predicateWithFormat:@"value == 'Locked'"]] count] > 0;
         if (seen.count == titles.count) break;
         [app swipeUp];
     }

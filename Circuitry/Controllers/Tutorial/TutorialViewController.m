@@ -15,7 +15,7 @@
 @property (weak, nonatomic) IBOutlet UIButton *button;
 @property (weak, nonatomic) IBOutlet UIScrollView *scrollView;
 @property (weak, nonatomic) IBOutlet UIPageControl *pageControl;
-@property (nonatomic) BOOL buttonEnabled;
+@property (nonatomic) CAGradientLayer *shade;
 @property (nonatomic) BOOL overridesMacWindowAppearance;
 @property (nonatomic) UIUserInterfaceStyle previousWindowUserInterfaceStyle;
 @property (weak, nonatomic) UIWindow *appearanceWindow;
@@ -48,12 +48,19 @@ static int pageCount = 3;
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    _buttonEnabled = NO;
-    _button.alpha = 0.0;
-    _button.layer.cornerRadius = 4.0;
-    _button.layer.borderColor = [[UIColor whiteColor] CGColor];
-    _button.layer.borderWidth = 2.0;
-    
+    UIColor *ink = [UIColor colorWithRed:0.045 green:0.094 blue:0.16 alpha:1];
+    UIColor *cyan = [UIColor colorWithRed:0.35 green:0.86 blue:1 alpha:1];
+    self.shade = [CAGradientLayer layer];
+    self.shade.colors = @[(id)[ink colorWithAlphaComponent:0.52].CGColor,
+                          (id)[ink colorWithAlphaComponent:0.22].CGColor, (id)ink.CGColor];
+    [self.view.layer insertSublayer:self.shade below:self.scrollView.layer];
+    self.button.backgroundColor = cyan;
+    self.button.layer.cornerRadius = 27;
+    self.button.titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightSemibold];
+    [self.button setTitleColor:ink forState:UIControlStateNormal];
+    self.pageControl.currentPageIndicatorTintColor = cyan;
+    self.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+
     CGFloat width = self.view.bounds.size.width;
     CGFloat height = self.view.bounds.size.height;
     _scrollView.contentSize = CGSizeMake(pageCount * width, height);
@@ -104,32 +111,17 @@ static int pageCount = 3;
 - (void) configureBackgroundFade {
     CGFloat width = self.view.bounds.size.width;
     CGFloat x = _scrollView.contentOffset.x;
-    int page = x / width;
-    double offset = fmod(x, width) / width;
-    int i;
-    for (i = 0; i <= page; i++) {
-        [self imageViewForIndex:i].alpha = 1.0;
+    if (width <= 0) return;
+    CGFloat position = MIN(pageCount - 1, MAX(0, x / width));
+    for (int i = 0; i < pageCount; i++) {
+        [self imageViewForIndex:i].alpha = MIN(1, MAX(0, position - i + 1));
     }
-    [self imageViewForIndex:i].alpha = offset;
-    i++;
-    for (; i < pageCount; i++) {
-        [self imageViewForIndex:i].alpha = 0.0;
+    NSString *title = round(position) == pageCount - 1 ? @"Get Started" : @"Next";
+    if (![self.button.currentTitle isEqualToString:title]) {
+        [self.button setTitle:title forState:UIControlStateNormal];
     }
-    BOOL buttonEnabled = (page >= 2 || (page >=1 && offset > 0.3));
-    self.buttonEnabled = buttonEnabled;
 }
 
-- (void) setButtonEnabled:(BOOL) buttonEnabled {
-    if (_buttonEnabled == buttonEnabled) return;
-    _button.enabled = buttonEnabled;
-    _pageControl.enabled = !buttonEnabled;
-    
-    [UIView animateWithDuration:0.3 animations:^{
-        self.button.alpha = buttonEnabled ? 1.0 : 0.0;
-        self.pageControl.alpha = buttonEnabled ? 0.0 : 1.0;
-    }];
-    _buttonEnabled = buttonEnabled;
-}
 - (IBAction)changePageControl:(id)sender {
     [UIView animateWithDuration:0.4 animations:^{
         CGFloat x = self.pageControl.currentPage * self.view.bounds.size.width;
@@ -140,6 +132,7 @@ static int pageCount = 3;
 - (void) configureSubviewLayouts {
     CGFloat width = self.view.bounds.size.width;
     CGFloat height = self.view.bounds.size.height;
+    self.shade.frame = self.view.bounds;
     _image1.frame = CGRectMake(0, 0, width, height);
     _image2.frame = CGRectMake(0, 0, width, height);
     _image3.frame = CGRectMake(0, 0, width, height);
@@ -148,8 +141,8 @@ static int pageCount = 3;
     _scrollView.contentSize = CGSizeMake(pageCount * width, height);
     
     for(int i = 0; i < pageCount; i++) {
-        UIView *v  = [[_scrollView subviews] objectAtIndex:i];
-        v.frame = CGRectMake(i * width, 0, width, height);
+        UIView *v = self.childViewControllers[i].view;
+        v.frame = CGRectMake(i * width, 0, width, MAX(0, height - 120 - self.view.safeAreaInsets.bottom));
     }
     
     CGFloat x = _pageControl.currentPage * self.view.bounds.size.width;
@@ -182,6 +175,11 @@ static int pageCount = 3;
 }
 
 - (IBAction)continue:(id)sender {
+    if (self.pageControl.currentPage < pageCount - 1) {
+        self.pageControl.currentPage++;
+        [self changePageControl:self.pageControl];
+        return;
+    }
     [self.delegate tutorialViewController:self didFinishWithResult:YES];
     
     [self dismissViewControllerAnimated:YES completion:nil];
