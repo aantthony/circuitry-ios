@@ -7,9 +7,10 @@
 //
 
 #import "TutorialPage1ViewController.h"
-#import <QuartzCore/QuartzCore.h>
+#import "StyleManager.h"
 
 @interface TutorialPage1ViewController ()
+@property (weak, nonatomic) IBOutlet UIImageView *logo;
 @property (weak, nonatomic) IBOutlet UILabel *descriptionText;
 
 @end
@@ -18,11 +19,8 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    _descriptionText.layer.shadowColor = [[UIColor blackColor] CGColor];
-    _descriptionText.layer.shadowOffset = CGSizeMake(0.0, 2.0);
-    _descriptionText.layer.shadowRadius = 1.0;
-    _descriptionText.layer.shadowOpacity = 0.8;
-    _descriptionText.layer.masksToBounds = NO;
+    self.logo.image = [self.logo.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    self.logo.tintColor = StyleManager.accent;
+    self.descriptionText.textColor = StyleManager.secondaryInk;
 }
-
 @end

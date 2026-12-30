@@ -7,6 +7,8 @@
 //
 
 #import "CircuitListViewController.h"
+#import "StyleManager.h"
+#import "Viewport.h"
 
 #import "CircuitDocument.h"
 #import "ProblemSet.h"
@@ -72,14 +74,14 @@ static CGFloat LibraryMargin(CGFloat width) {
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
         _title = [[UILabel alloc] init];
-        _title.textColor = UIColor.whiteColor;
+        _title.textColor = StyleManager.ink;
         _title.accessibilityTraits = UIAccessibilityTraitHeader;
         _detail = [[UILabel alloc] init];
         _detail.font = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
-        _detail.textColor = [UIColor colorWithRed:0.73 green:0.82 blue:0.92 alpha:1];
+        _detail.textColor = StyleManager.secondaryInk;
         _progress = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
-        _progress.progressTintColor = [UIColor colorWithRed:0.39 green:0.94 blue:0.74 alpha:1];
-        _progress.trackTintColor = [UIColor colorWithWhite:1 alpha:0.16];
+        _progress.progressTintColor = StyleManager.signal;
+        _progress.trackTintColor = [StyleManager rgb:0xDCE5EE];
         _progress.isAccessibilityElement = NO;
         [self addSubview:_title];
         [self addSubview:_detail];
@@ -427,8 +429,8 @@ static CGFloat LibraryMargin(CGFloat width) {
         if (indexPath.row == 0) {
             CircuitCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitCreatePrototypeCell" forIndexPath:indexPath];
             cell.imageView.contentMode = UIViewContentModeCenter;
-            cell.imageView.backgroundColor = [UIColor colorWithRed:0.09 green:0.25 blue:0.37 alpha:1];
-            cell.imageView.tintColor = [UIColor colorWithRed:0.35 green:0.86 blue:1 alpha:1];
+            cell.imageView.backgroundColor = [StyleManager rgb:0xEAF1FF];
+            cell.imageView.tintColor = StyleManager.accent;
             cell.imageView.image = [UIImage systemImageNamed:@"plus.circle" withConfiguration:
                 [UIImageSymbolConfiguration configurationWithPointSize:48 weight:UIImageSymbolWeightMedium]];
             return cell;
@@ -450,7 +452,7 @@ static CGFloat LibraryMargin(CGFloat width) {
         
         ProblemSetProblemInfo *item = [_problemSet.problems objectAtIndex:indexPath.row];
         cell.textLabel.text = item.title;
-        cell.imageView.image = [UIImage imageNamed:item.imageName];
+        cell.imageView.image = [Viewport problemPreview:item.documentURL] ?: [UIImage imageNamed:item.imageName];
         [cell configureProblemNumber:indexPath.item + 1 completed:item.isCompleted enabled:item.isAccessible];
         return cell;
     }
@@ -472,14 +474,14 @@ static CGFloat LibraryMargin(CGFloat width) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.transitioningDelegate = self;
-    self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    self.collectionView.backgroundColor = [UIColor colorWithRed:0.045 green:0.094 blue:0.16 alpha:1];
+    self.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+    self.collectionView.backgroundColor = StyleManager.paper;
     [self.collectionView registerClass:CircuitLibraryHeader.class
            forSupplementaryViewOfKind:UICollectionElementKindSectionHeader withReuseIdentifier:@"CircuitListHeader"];
-    self.segmentControl.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    self.segmentControl.selectedSegmentTintColor = [UIColor colorWithRed:0.10 green:0.34 blue:0.52 alpha:1];
-    [self.segmentControl setTitleTextAttributes:@{NSForegroundColorAttributeName: [UIColor colorWithRed:0.35 green:0.86 blue:1 alpha:1]} forState:UIControlStateSelected];
-    [self.segmentControl setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateNormal];
+    self.segmentControl.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+    self.segmentControl.selectedSegmentTintColor = UIColor.whiteColor;
+    [self.segmentControl setTitleTextAttributes:@{NSForegroundColorAttributeName: StyleManager.accent} forState:UIControlStateSelected];
+    [self.segmentControl setTitleTextAttributes:@{NSForegroundColorAttributeName: StyleManager.secondaryInk} forState:UIControlStateNormal];
     self.displayingProblems = YES;
 }
 

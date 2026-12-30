@@ -418,6 +418,29 @@
 }
 
 // Artifact capture and renderer smoke test, using the editor atlas and SpriteKit renderer.
+- (void)testComponentPreviews {
+    for (NSString *type in Circuit.processesById) {
+        XCTAssertNotNil([Viewport componentPreview:type], @"Missing preview for %@", type);
+    }
+    NSArray *types = @[@"and", @"or", @"xor", @"nand", @"nor", @"xnor", @"not", @"in", @"lightg",
+                       @"fa", @"jk", @"mux"];
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(780, 640)];
+    UIImage *sheet = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [[UIColor colorWithRed:0.96 green:0.97 blue:0.99 alpha:1] setFill];
+        UIRectFill(CGRectMake(0, 0, 780, 640));
+        for (NSUInteger i = 0; i < types.count; i++) {
+            UIImage *image = [Viewport componentPreview:types[i]];
+            CGFloat scale = MIN(212 / image.size.width, 138 / image.size.height);
+            CGFloat w = image.size.width * scale, h = image.size.height * scale;
+            [image drawInRect:CGRectMake((i % 3) * 260 + (260 - w) / 2, (i / 3) * 160 + (160 - h) / 2, w, h)];
+        }
+    }];
+    XCTAttachment *attachment = [XCTAttachment attachmentWithImage:sheet];
+    attachment.name = @"component-previews";
+    attachment.lifetime = XCTAttachmentLifetimeKeepAlways;
+    [self addAttachment:attachment];
+}
+
 - (void)testCaptureALUThumbnail {
     NSString *path = [[NSBundle.mainBundle pathForResource:@"Problems" ofType:nil]
                      stringByAppendingPathComponent:@"024/package.json"];
@@ -451,7 +474,7 @@
     viewport.document = document;
     viewport.translation = CGPointZero;
     viewport.zoomScale = 0.5;
-    [viewport attachToScene:scene backgroundImage:[UIImage imageNamed:@"background.jpg"]];
+    [viewport attachToScene:scene backgroundImage:nil];
     [viewport updateSceneForViewSize:view.bounds.size allowContentRebuild:YES];
     CGImageRef cgImage = [view textureFromNode:scene crop:scene.frame].CGImage;
     XCTAssertTrue(cgImage != NULL);

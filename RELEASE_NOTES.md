@@ -1,4 +1,9 @@
-# Next release (draft)
+# Version 2.2 (build 305) TestFlight release notes
+
+- Explore a lighter canvas with color-coded logic symbols, labeled ports, and matching previews in the component list and problem library.
+- Drag components directly onto the canvas or tap to add them in an open space when available.
+- See available inputs while wiring and track solved problems in the library.
+- Follow the updated introduction and collapse problem instructions for more editing room.
 
 - Undo and redo edits to components, wires, labels, and notes, including entire drag gestures.
 - Tap a failed test to apply its input values to your circuit and continue editing.

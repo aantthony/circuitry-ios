@@ -42,7 +42,7 @@
                                     <segue destination="jZw-XZ-G2q" kind="embed" id="8bY-YS-sDo"/>
                                 </connections>
                             </containerView>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="probleminfoshad" translatesAutoresizingMaskIntoConstraints="NO" id="2Ns-D2-J66">
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" hidden="YES" image="probleminfoshad" translatesAutoresizingMaskIntoConstraints="NO" id="2Ns-D2-J66">
                                 <rect key="frame" x="0.0" y="753" width="768" height="13"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="13" id="dYf-3Q-Bbp"/>
@@ -583,16 +583,6 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="tutorial-bg-1.jpg" translatesAutoresizingMaskIntoConstraints="NO" id="hrp-fQ-oJe">
-                                <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
-                            </imageView>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="tutorial-bg-2.jpg" translatesAutoresizingMaskIntoConstraints="NO" id="RYN-9x-0pP">
-                                <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
-                            </imageView>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="tutorial-bg-3.jpg" translatesAutoresizingMaskIntoConstraints="NO" id="bDE-Iu-eTm">
-                                <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
-                                <gestureRecognizers/>
-                            </imageView>
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" fixedFrame="YES" alwaysBounceHorizontal="YES" pagingEnabled="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vXf-4B-MG2">
                                 <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
                                 <connections>
@@ -633,9 +623,6 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                     <simulatedOrientationMetrics key="simulatedOrientationMetrics"/>
                     <connections>
                         <outlet property="button" destination="VYP-BM-iwz" id="yFO-vg-Bgk"/>
-                        <outlet property="image1" destination="hrp-fQ-oJe" id="IhU-yC-mmW"/>
-                        <outlet property="image2" destination="RYN-9x-0pP" id="i2o-fe-8md"/>
-                        <outlet property="image3" destination="bDE-Iu-eTm" id="4bI-dM-96x"/>
                         <outlet property="pageControl" destination="jvE-f8-6kx" id="k5j-mp-dBh"/>
                         <outlet property="scrollView" destination="vXf-4B-MG2" id="SOV-KN-KhF"/>
                     </connections>
@@ -656,7 +643,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="tutorial-logo.png" translatesAutoresizingMaskIntoConstraints="NO" id="Jtd-SE-Qql">
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="tutorial-logo.png" translatesAutoresizingMaskIntoConstraints="NO" id="Jtd-SE-Qql">
                                 <rect key="frame" x="354" y="133" width="61" height="145"/>
                             </imageView>
                             <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Circuitry" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="2DZ-xc-hfg">
@@ -664,8 +651,8 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                 <constraints>
                                     <constraint firstAttribute="width" constant="440" id="fWz-yS-oZj"/>
                                 </constraints>
-                                <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="72"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                <fontDescription key="fontDescription" type="system" weight="bold" pointSize="64"/>
+                                <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="lSl-Ab-KFq">
@@ -678,7 +665,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                             <constraint firstAttribute="width" constant="499" id="sea-3t-L28"/>
                                         </constraints>
                                         <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
-                                        <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                        <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                 </subviews>
@@ -703,6 +690,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="logo" destination="Jtd-SE-Qql" id="cX2-Er-9Up"/>
                         <outlet property="descriptionText" destination="hRk-6H-ar2" id="Ndk-Zl-lX3"/>
                     </connections>
                 </viewController>
@@ -731,7 +719,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                             <constraint firstAttribute="width" constant="499" id="quk-CT-QBI"/>
                                         </constraints>
                                         <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
-                                        <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                        <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                 </subviews>
@@ -788,15 +776,15 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                         <rect key="frame" x="152" y="2" width="721" height="164"/>
                                         <string key="text">Solve problems to unlock new components. In Playground, use them to build and test your own circuits.</string>
                                         <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
-                                        <color key="textColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                        <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                 </subviews>
                                 <constraints>
-                                    <constraint firstAttribute="trailing" secondItem="Zx9-i6-yMt" secondAttribute="trailing" constant="152" id="1jW-UH-5Zv"/>
+                                    <constraint firstAttribute="trailing" secondItem="Zx9-i6-yMt" secondAttribute="trailing" constant="36" id="1jW-UH-5Zv"/>
                                     <constraint firstAttribute="centerY" secondItem="Zx9-i6-yMt" secondAttribute="centerY" id="C45-uS-8u3"/>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="168" id="DxF-os-7fa"/>
-                                    <constraint firstItem="Zx9-i6-yMt" firstAttribute="leading" secondItem="g5c-E0-yAK" secondAttribute="leading" constant="152" id="MSK-JY-hFQ"/>
+                                    <constraint firstItem="Zx9-i6-yMt" firstAttribute="leading" secondItem="g5c-E0-yAK" secondAttribute="leading" constant="36" id="MSK-JY-hFQ"/>
                                     <constraint firstAttribute="centerX" secondItem="Zx9-i6-yMt" secondAttribute="centerX" id="pyC-kT-OTz"/>
                                 </constraints>
                             </view>
@@ -804,7 +792,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         <color key="backgroundColor" red="0.55326310582550797" green="0.53577800666664499" blue="0.57594609260559082" alpha="1" colorSpace="calibratedRGB"/>
                         <constraints>
                             <constraint firstAttribute="centerX" secondItem="eoz-vI-Ld4" secondAttribute="centerX" id="JaC-cd-Q4Z"/>
-                            <constraint firstItem="6Kr-rB-iSk" firstAttribute="top" secondItem="g5c-E0-yAK" secondAttribute="bottom" constant="99" id="T03-k2-8re"/>
+                            <constraint firstItem="6Kr-rB-iSk" firstAttribute="top" secondItem="g5c-E0-yAK" secondAttribute="bottom" constant="12" id="T03-k2-8re"/>
                             <constraint firstItem="g5c-E0-yAK" firstAttribute="top" secondItem="eoz-vI-Ld4" secondAttribute="bottom" constant="24" id="UAt-zw-okV"/>
                             <constraint firstItem="eoz-vI-Ld4" firstAttribute="top" secondItem="1ej-VG-PRl" secondAttribute="bottom" constant="45" id="XJg-t5-HHp"/>
                             <constraint firstItem="g5c-E0-yAK" firstAttribute="leading" secondItem="XMt-Ix-xBI" secondAttribute="leading" id="nf6-Tg-vaU"/>
@@ -813,6 +801,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                     </view>
                     <simulatedOrientationMetrics key="simulatedOrientationMetrics" orientation="landscapeRight"/>
                     <connections>
+                        <outlet property="illustration" destination="eoz-vI-Ld4" id="rdG-zC-4Qf"/>
                         <outlet property="descriptionText" destination="Zx9-i6-yMt" id="htv-gM-KI9"/>
                     </connections>
                 </viewController>
@@ -827,7 +816,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                     <navigationItem key="navigationItem" id="RfQ-99-Eyh"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="igf-U8-vFS">
                         <autoresizingMask key="autoresizingMask"/>
-                        <color key="tintColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                        <color key="tintColor" red="0.14" green="0.36" blue="0.85" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                     </navigationBar>
                     <connections>
                         <segue destination="bMV-Gg-1ab" kind="relationship" relationship="rootViewController" id="krF-hO-kAj"/>
@@ -869,14 +858,14 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                         <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="or" translatesAutoresizingMaskIntoConstraints="NO" id="HAG-xY-fkt">
                                             <rect key="frame" x="139" y="0.0" width="95" height="79"/>
                                             <constraints>
-                                                <constraint firstAttribute="width" constant="95" id="myI-lr-zzX"/>
+                                                <constraint firstAttribute="width" constant="70" id="myI-lr-zzX"/>
                                             </constraints>
                                         </imageView>
                                     </subviews>
                                     <constraints>
                                         <constraint firstAttribute="trailingMargin" secondItem="HAG-xY-fkt" secondAttribute="trailing" constant="-5" id="Ev7-Ml-7Ta"/>
-                                        <constraint firstAttribute="bottomMargin" secondItem="HAG-xY-fkt" secondAttribute="bottom" constant="-8" id="fnm-fS-rko"/>
-                                        <constraint firstItem="HAG-xY-fkt" firstAttribute="top" secondItem="GI7-Kf-vdT" secondAttribute="topMargin" constant="-8" id="wPx-3A-tex"/>
+                                        <constraint firstAttribute="bottomMargin" secondItem="HAG-xY-fkt" secondAttribute="bottom" constant="4" id="fnm-fS-rko"/>
+                                        <constraint firstItem="HAG-xY-fkt" firstAttribute="top" secondItem="GI7-Kf-vdT" secondAttribute="topMargin" constant="4" id="wPx-3A-tex"/>
                                     </constraints>
                                 </tableViewCellContentView>
                                 <connections>

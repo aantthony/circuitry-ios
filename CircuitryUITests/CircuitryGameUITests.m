@@ -293,10 +293,42 @@
     XCTAssertTrue([app.staticTexts[@"Connect an AND Gate"] waitForExistenceWithTimeout:10]);
 }
 
+- (void)testDragComponentToCanvas {
+    self.continueAfterFailure = NO;
+    XCUIApplication *app = [[XCUIApplication alloc] init];
+    app.launchArguments = @[@"-openedBefore", @"YES", @"-AllProblemsUnlocked", @"YES"];
+    [self launchAppForScreenshots:app];
+    [self openProblem:@"Exactly Two of Three" number:12 inApp:app];
+    NSArray<NSValue *> *initial = [self portCenters:app];
+    NSUInteger before = initial.count;
+    CGVector target = CGVectorMake(app.frame.size.width * 0.60, app.frame.size.height * 0.42);
+    [[app.staticTexts[@"AND"] coordinateWithNormalizedOffset:CGVectorMake(0.5, 0.5)] pressForDuration:0.8 thenDragToCoordinate:[self point:target inApp:app]];
+    NSArray<NSValue *> *placed = [self portCenters:app];
+    XCTAssertEqual(placed.count, before + 3);
+    CGVector inlet = [self nearestPortTo:CGVectorMake(target.dx - 62, target.dy - 17) inPorts:placed];
+    CGVector source = initial.firstObject.CGVectorValue;
+    for (NSValue *port in initial) {
+        if (port.CGVectorValue.dy < source.dy) source = port.CGVectorValue;
+    }
+    [self wireFrom:source to:inlet inApp:app];
+    [self captureAppStoreScreenshotNamed:@"editor" inApp:app];
+    [app.buttons[@"circuit.undo"] tap];
+    XCTAssertEqual([self portCenters:app].count, before + 3);
+    [app.buttons[@"circuit.undo"] tap];
+    XCTAssertEqual([self portCenters:app].count, before);
+    [app.staticTexts[@"OR"] tap];
+    [app.staticTexts[@"OR"] tap];
+    NSMutableSet *positions = [NSMutableSet set];
+    for (NSValue *port in [self portCenters:app]) [positions addObject:[self keyForPort:port.CGVectorValue]];
+    XCTAssertEqual(positions.count, before + 6);
+    [app.buttons[@"circuit.undo"] tap];
+    [app.buttons[@"circuit.undo"] tap];
+}
+
 - (void)testEditorHistorySelectionAndFailedInspection {
     self.continueAfterFailure = NO;
     XCUIApplication *app = [[XCUIApplication alloc] init];
-    app.launchArguments = @[@"-AppleLanguages", @"(en)", @"-AppleLocale", @"en_AU", @"-openedBefore", @"YES", @"-CurrentLevelIndex", @"999"];
+    app.launchArguments = @[@"-AppleLanguages", @"(en)", @"-AppleLocale", @"en_AU", @"-openedBefore", @"YES", @"-AllProblemsUnlocked", @"YES", @"-CompletedProblemPaths", @"(002)"];
     [self launchAppForScreenshots:app];
     [self openProblem:@"Build a Three-Input AND" number:2 inApp:app];
     XCTAssertFalse(app.buttons[@"selectComponents"].exists);

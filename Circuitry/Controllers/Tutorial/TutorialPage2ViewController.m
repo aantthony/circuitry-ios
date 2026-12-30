@@ -7,6 +7,7 @@
 //
 
 #import "TutorialPage2ViewController.h"
+#import "Viewport.h"
 
 @interface TutorialPage2ViewController ()
 @property (nonatomic, weak) UIImageView *deviceImageView;
@@ -20,6 +21,8 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     [self findTutorialViewsInView:self.view];
+    NSURL *example = [NSBundle.mainBundle URLForResource:@"002" withExtension:nil subdirectory:@"Problems"];
+    self.deviceImageView.image = [Viewport problemPreview:example];
     self.descriptionLabel.lineBreakMode = NSLineBreakByWordWrapping;
     self.descriptionLabel.numberOfLines = 0;
 }

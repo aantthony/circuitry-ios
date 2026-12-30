@@ -7,6 +7,7 @@
 //
 
 #import "CircuitDocumentViewController.h"
+#import "StyleManager.h"
 #import <StoreKit/StoreKit.h>
 
 #import "CircuitObjectListTableViewController.h"
@@ -21,7 +22,7 @@
 #import "ObjectUnlockedViewController.h"
 #import "ProblemSet.h"
 
-@interface CircuitDocumentViewController () <CircuitObjectListTableViewControllerDelegate, ProblemInfoViewControllerDelegate, ViewControllerTutorialProtocol, UITextFieldDelegate, ObjectUnlockedViewControllerDelegate, TestResultViewControllerDelegate>
+@interface CircuitDocumentViewController () <UIDropInteractionDelegate, CircuitObjectListTableViewControllerDelegate, ProblemInfoViewControllerDelegate, ViewControllerTutorialProtocol, UITextFieldDelegate, ObjectUnlockedViewControllerDelegate, TestResultViewControllerDelegate>
 @property (nonatomic, weak) CircuitObjectListTableViewController *objectListViewController;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *objectListLeft;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *problemInfoBottom;
@@ -76,7 +77,7 @@
     
     UILabel *label = (UILabel *)_titleView;
     
-    label.textColor = [UIColor colorWithWhite:1.0 alpha:1.0];
+    label.textColor = StyleManager.ink;
     
     label.text = self.document.circuit.title;
     if (!label.text.length) {
@@ -109,10 +110,10 @@
     if (self.document.isProblem) return;
     UITextField *field = [[UITextField alloc] initWithFrame:CGRectMake(0, 0, 300, 30)];
     field.borderStyle = UITextBorderStyleRoundedRect;
-    field.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.5];
+    field.backgroundColor = StyleManager.paper;
     field.textAlignment = NSTextAlignmentCenter;
     field.text = self.document.circuit.title;
-    field.textColor = [UIColor whiteColor];
+    field.textColor = StyleManager.ink;
     NSRange r = [field.text rangeOfString:@"Blank "];
     if (r.location != NSNotFound) {
         field.text = @"";
@@ -182,6 +183,7 @@
     _editorViewController.document = _document;
     [self configureView];
     [self configureTitleView];
+    [self.editorViewController.view addInteraction:[[UIDropInteraction alloc] initWithDelegate:self]];
 }
 
 - (void)circuitTitleDidRestore:(NSNotification *)notification {
@@ -240,7 +242,9 @@ static CGPoint hvrDragHereRight = {88,428};
     return CGRectGetWidth(self.view.bounds) - trailingInset - 64.0;
 }
 
-- (void)addTutorialHintView:(UIView *)hintView {
+- (void)addTutorialHintView:(UIImageView *)hintView {
+    hintView.image = [hintView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    hintView.tintColor = StyleManager.ink;
     if (self.problemInfoView.superview == self.view) {
         [self.view insertSubview:hintView belowSubview:self.problemInfoView];
     } else {
@@ -618,16 +622,28 @@ static CGPoint hvrDragHereRight = {88,428};
     }];
 }
 
+- (CGFloat)problemPanelOffset {
+    CGFloat height = self.problemInfoView.bounds.size.height;
+    if (!self.problemInfoVisible) return -height;
+    CGFloat expanded = [self.problemInfoViewController expandedHeightForWidth:self.view.bounds.size.width];
+    return (self.problemInfoMinimised ? 58 : expanded) - height;
+}
+
+- (void)viewWillLayoutSubviews {
+    [super viewWillLayoutSubviews];
+    self.problemInfoBottom.constant = self.problemPanelOffset;
+}
+
 - (void) setProblemInfoVisible:(BOOL) problemInfoVisible {
     _problemInfoVisible = problemInfoVisible;
     _problemInfoView.hidden = !problemInfoVisible;
-    _problemInfoBottom.constant = problemInfoVisible ? 0 : -258;
+    _problemInfoBottom.constant = self.problemPanelOffset;
     [self.view layoutIfNeeded];
 }
 
 - (void) setProblemInfoMinimised:(BOOL)problemInfoMinimised {
     _problemInfoMinimised = problemInfoMinimised;
-    _problemInfoBottom.constant = _problemInfoMinimised ? -200 : 0;
+    _problemInfoBottom.constant = self.problemPanelOffset;
     _problemInfoViewController.isMinimised = _problemInfoMinimised;
     [self.view layoutIfNeeded];
 }
@@ -650,20 +666,6 @@ static CGPoint hvrDragHereRight = {88,428};
     [self setProblemInfoMinimised:shouldMinimise animated:YES];
 }
 
-
-- (void) problemInfoViewController:(ProblemInfoViewController *)problemInfoViewController willToggleVisibility:(id)sender {
-    [self.view layoutIfNeeded];
-    BOOL current = _problemInfoMinimised;
-    [UIView animateWithDuration:0.1 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
-        if (current) {
-            self.problemInfoBottom.constant = (current ? -200 : 0) - 12;
-        } else {
-            self.problemInfoBottom.constant = (current ? -200 : 0) - 10;
-        }
-        [self.view layoutIfNeeded];
-        
-    } completion:nil];
-}
 
 - (BOOL) shouldShowToolbeltForDocument: (CircuitDocument *) doc {
     id toolbeltFlag = doc.circuit.meta[@"toolbelt"];
@@ -734,8 +736,6 @@ static CGPoint hvrDragHereRight = {88,428};
     CircuitDocument *doc = [self.delegate circuitDocumentViewController:self nextDocumentAfterDocument:self.document];
     self.nextDocument = doc;
     
-    [self setProblemInfoMinimised:NO animated:YES];
-    
     BOOL winItem = NO;
     
     if (!wasAlreadyCompleted) {
@@ -752,7 +752,7 @@ static CGPoint hvrDragHereRight = {88,428};
     } else {
         [_problemInfoViewController showWonGameScreen];
     }
-    // Success!
+    [self setProblemInfoMinimised:NO animated:YES];
 }
 
 - (void)testResultViewController:(TestResultViewController *)viewController inspectCheck:(CircuitTestResultCheck *)check {
@@ -787,10 +787,33 @@ static CGPoint hvrDragHereRight = {88,428};
     }];
 }
 
+- (BOOL)dropInteraction:(UIDropInteraction *)interaction canHandleSession:(id<UIDropSession>)session {
+    return session.localDragSession.localContext == self.objectListViewController &&
+        session.items.count == 1 && [session.items.firstObject.localObject isKindOfClass:ToolbeltItem.class];
+}
+
+- (UIDropProposal *)dropInteraction:(UIDropInteraction *)interaction sessionDidUpdate:(id<UIDropSession>)session {
+    return [[UIDropProposal alloc] initWithDropOperation:UIDropOperationCopy];
+}
+
+- (void)dropInteraction:(UIDropInteraction *)interaction performDrop:(id<UIDropSession>)session {
+    ToolbeltItem *item = session.items.firstObject.localObject;
+    if (item.isAvailable && !self.document.circuitEditInProgress) {
+        [self.editorViewController placeItem:item atPoint:[session locationInView:interaction.view]];
+    }
+}
+
 #pragma mark - Toolbelt delegate
 
 - (void) tableViewController:(CircuitObjectListTableViewController *)tableViewController didStartCreatingObject:(ToolbeltItem *)item {
-    [_editorViewController startCreatingObjectFromItem: item];
+    [self.editorViewController addItem:item];
+}
+
+- (CGRect)visibleCanvasRect {
+    UIView *canvas = self.editorViewController.view;
+    CGRect palette = [self.objectListView convertRect:self.objectListView.bounds toView:canvas];
+    CGFloat left = self.objectListVisible ? CGRectGetMaxX(palette) : 0;
+    return CGRectMake(left, CGRectGetMinY(palette), MAX(0, canvas.bounds.size.width - left), palette.size.height);
 }
 
 

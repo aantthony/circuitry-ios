@@ -26,8 +26,9 @@
 
 - (void) update;
 
-- (void) startCreatingObjectFromItem: (ToolbeltItem *) item;
+- (void)addItem:(ToolbeltItem *)item;
 
+- (void)placeItem:(ToolbeltItem *)item atPoint:(CGPoint)point;
 - (UIImage *) snapshot;
 
 @end
@@ -36,6 +37,7 @@
 
 
 @protocol ViewControllerTutorialProtocol <NSObject>
+- (CGRect)visibleCanvasRect;
 
 - (void) viewControllerTutorial:(ViewController *)viewController didChange:(id)sender;
 - (void) viewControllerTutorial:(ViewController *)viewController didTapBackground:(id)sender;

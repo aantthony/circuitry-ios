@@ -2,6 +2,7 @@
 #import <SpriteKit/SpriteKit.h>
 
 #import "Viewport.h"
+#import "StyleManager.h"
 #import "CircuitDocument.h"
 #import "DragGateGestureRecognizer.h"
 #import "CreateGatePanGestureRecognizer.h"
@@ -13,6 +14,7 @@
 
 #import "ToolbeltItem.h"
 
+static const CGFloat gridSize = 33.0;
 static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 
 @class ViewController;
@@ -57,7 +59,6 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 @property (nonatomic) BOOL canPan;
 @property (nonatomic) BOOL canZoom;
 @property (nonatomic) BOOL isTutorial;
-@property (nonatomic) UIImage *backgroundImage;
 @property (nonatomic) IBOutlet UIPinchGestureRecognizer *pinchGestureRecognizer;
 @property (nonatomic, assign) CircuitObject *beginLongPressGestureObject;
 @property (nonatomic, strong) CircuitNote *beginDragNote;
@@ -134,7 +135,7 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 {
     CGSize snapshotSize = self.view.bounds.size;
     if (snapshotSize.width <= 0.0 || snapshotSize.height <= 0.0) {
-        return self.backgroundImage ?: [UIImage imageNamed:@"background.jpg"];
+        return nil;
     }
 
     [_viewport updateSceneForViewSize:snapshotSize allowContentRebuild:YES];
@@ -150,7 +151,8 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 
     UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:snapshotSize];
     return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-        [self.backgroundImage drawInRect:(CGRect){ CGPointZero, snapshotSize }];
+        [StyleManager.paper setFill];
+        UIRectFill((CGRect){ CGPointZero, snapshotSize });
     }];
 }
 
@@ -205,7 +207,6 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
     canvasView.contentMode = UIViewContentModeRedraw;
 
     _viewport = [[Viewport alloc] initWithAtlas:self.atlas];
-    _backgroundImage = [UIImage imageNamed:@"background.jpg"];
 
     NSInteger maximumFramesPerSecond = UIScreen.mainScreen.maximumFramesPerSecond;
     canvasView.preferredFramesPerSecond = maximumFramesPerSecond;
@@ -214,7 +215,7 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
     self.circuitScene = [[CircuitScene alloc] initWithSize:canvasView.bounds.size];
     self.circuitScene.scaleMode = SKSceneScaleModeResizeFill;
     self.circuitScene.viewController = self;
-    [_viewport attachToScene:self.circuitScene backgroundImage:_backgroundImage];
+    [_viewport attachToScene:self.circuitScene backgroundImage:nil];
     
     [self installSelectionControls];
     [self configureHistoryControls];
@@ -269,9 +270,20 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 
 - (void)duplicateObjectSelection:(id)sender {
     if (self.document.isProblem || !self.selectingObjects || !self.duplicationSelection.count) return;
-    // A screen-relative offset keeps the copies nearby at every zoom level.
-    CGFloat offset = MAX(33.0, round((60.0 / MAX(self.viewport.zoomScale, 0.001)) / 33.0) * 33.0);
-    NSArray *copies = [self.document duplicateObjectsWithIDs:self.duplicationSelection.array offset:CGVectorMake(offset, offset)];
+    CGRect bounds = CGRectNull;
+    for (NSString *identifier in self.duplicationSelection) {
+        CircuitObject *object = [self.document.circuit findObjectById:identifier];
+        if (!object) return;
+        bounds = CGRectUnion(bounds, [self.viewport rectForObject:object inView:self.view]);
+    }
+    CGPoint center = CGPointMake(CGRectGetMidX(bounds), CGRectGetMidY(bounds));
+    CGPoint destination = [self openCenterForSize:bounds.size near:center];
+    CGFloat step = gridSize * self.viewport.zoomScale;
+    CGVector offset = CGVectorMake(round((destination.x - center.x) / step) * gridSize,
+                                   round((destination.y - center.y) / step) * gridSize);
+    // Keep copies draggable even when the visible area is completely full.
+    if (offset.dx == 0 && offset.dy == 0) offset = CGVectorMake(gridSize, gridSize);
+    NSArray *copies = [self.document duplicateObjectsWithIDs:self.duplicationSelection.array offset:offset];
     self.duplicationSelection = [NSMutableOrderedSet orderedSetWithArray:copies];
     [self refreshSelectionControls];
     UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, @"Selection duplicated. Drag a selected component to move the copies together.");
@@ -641,7 +653,6 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
 }
 
 
-static CGFloat gridSize = 33.0;
 
 - (void) snapObjectsToGrid {
     [self.document.circuit performWriteBlock:^(CircuitInternal *internal) {
@@ -673,13 +684,66 @@ static CGFloat gridSize = 33.0;
     animatingPan = NO;
 }
 
-- (void) startCreatingObjectFromItem: (ToolbeltItem *) item {
+- (CGPoint)openCenterForSize:(CGSize)size near:(CGPoint)preferred {
+    CGRect visible = [self.tutorialDelegate visibleCanvasRect];
+    CGFloat gap = gridSize * self.viewport.zoomScale;
+    CGFloat step = MAX(24, 2 * gap);
+    CGFloat dx = MAX(0, (visible.size.width - size.width) / 2);
+    CGFloat dy = MAX(0, (visible.size.height - size.height) / 2);
+    CGPoint center = CGPointMake(CGRectGetMidX(visible), CGRectGetMidY(visible));
+    CGPoint best = center;
+    CGFloat bestDistance = CGFLOAT_MAX;
+
+    NSMutableArray<NSValue *> *occupied = [NSMutableArray array];
+    [self.document.circuit enumerateObjectsUsingBlock:^(CircuitObject *object, BOOL *stop) {
+        [occupied addObject:[NSValue valueWithCGRect:[self.viewport rectForObject:object inView:self.view]]];
+    }];
+    for (CircuitNote *note in self.document.circuit.notes) {
+        [occupied addObject:[NSValue valueWithCGRect:[self.viewport rectForNote:note inView:self.view]]];
+    }
+    // Sample around the visible center, leaving space for wiring and grid snapping.
+    for (CGFloat y = -floor(dy / step) * step; y <= dy; y += step) {
+        for (CGFloat x = -floor(dx / step) * step; x <= dx; x += step) {
+            CGPoint point = CGPointMake(center.x + x, center.y + y);
+            CGFloat distance = hypot(point.x - preferred.x, point.y - preferred.y);
+            if (distance >= bestDistance) continue;
+            CGRect frame = CGRectMake(point.x - size.width / 2, point.y - size.height / 2, size.width, size.height);
+            CGRect padded = CGRectInset(frame, -gap, -gap);
+            BOOL empty = YES;
+            for (NSValue *rect in occupied) {
+                if (CGRectIntersectsRect(padded, rect.CGRectValue)) {
+                    empty = NO;
+                    break;
+                }
+            }
+            if (empty) {
+                best = point;
+                bestDistance = distance;
+            }
+        }
+    }
+    return best;
+}
+
+- (void)addItem:(ToolbeltItem *)item {
+    CircuitProcess *process = [self.document.circuit getProcessById:item.type];
+    if (!process && ![item.type isEqualToString:@"note"]) return;
+    CGSize size = process ? [Viewport sizeForProcess:process] : CGSizeMake(420, 220);
+    CGFloat scale = self.viewport.zoomScale;
+    CGRect visible = [self.tutorialDelegate visibleCanvasRect];
+    CGPoint center = CGPointMake(CGRectGetMidX(visible), CGRectGetMidY(visible));
+    CGPoint point = [self openCenterForSize:CGSizeMake(size.width * scale, size.height * scale) near:center];
+    [self placeItem:item atPoint:point];
+}
+
+- (void)placeItem:(ToolbeltItem *)item atPoint:(CGPoint)point {
+    if (self.document.circuitEditInProgress) return;
+    Circuit *circuit = self.document.circuit;
+    CircuitProcess *process = [circuit getProcessById:item.type];
+    if (!process && ![item.type isEqualToString:@"note"]) return;
+    CGPoint worldCenter = [self.viewport unproject:point];
     [self.document beginCircuitEdit:@"Add Component"];
     if ([item.type isEqualToString:@"note"]) {
-        CGPoint center = CGPointMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds));
-        center.x += (CGFloat)arc4random_uniform(121) - 60.0;
-        center.y += (CGFloat)arc4random_uniform(121) - 60.0;
-        CGPoint worldCenter = [self.viewport unproject:center];
         CircuitNote *note = [[CircuitNote alloc] initWithDictionary:@{
             @"text": @"Untitled note, hold to edit text",
             @"rect": @[@(worldCenter.x - 210.0), @(worldCenter.y - 110.0), @420.0, @220.0]
@@ -690,26 +754,15 @@ static CGFloat gridSize = 33.0;
         return;
     }
 
-    Circuit *_circuit = _document.circuit;
-    
-    CGPoint locationInView = CGPointMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds));
-        
-    CGPoint position = [_viewport unproject:locationInView];
-    
-    position.x += (float)(arc4random_uniform(200)) - 100.0;
-    position.y += (float)(arc4random_uniform(200)) - 100.0;
-    
-    CircuitProcess *process = [_circuit getProcessById:item.type];
-    
-    [_circuit performWriteBlock:^(CircuitInternal *internal) {
-        CircuitObject *o = CircuitObjectCreate(internal, process);
-        o->id = [MongoID id];
-        o->pos.x = position.x;
-        o->pos.y = position.y;
-        
-        self.beginLongPressGestureObject = o;
+    CGSize size = [Viewport sizeForProcess:process];
+    [circuit performWriteBlock:^(CircuitInternal *internal) {
+        CircuitObject *object = CircuitObjectCreate(internal, process);
+        object->id = [MongoID id];
+        object->pos.x = round((worldCenter.x - size.width / 2) / gridSize) * gridSize;
+        object->pos.y = round((worldCenter.y - size.height / 2) / gridSize) * gridSize;
+        self.beginLongPressGestureObject = object;
     }];
-    
+
     [self finishCircuitEdit];
     [self unpause];
 

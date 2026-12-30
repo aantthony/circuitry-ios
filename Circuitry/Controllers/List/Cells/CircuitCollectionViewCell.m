@@ -7,6 +7,7 @@
 //
 
 #import "CircuitCollectionViewCell.h"
+#import "StyleManager.h"
 
 @interface CircuitCollectionViewCell ()
 @property (nonatomic) UILabel *numberLabel;
@@ -38,27 +39,27 @@
 
 - (void)configureProblemNumber:(NSInteger)number completed:(BOOL)completed enabled:(BOOL)enabled {
     self.enabled = enabled;
-    UIColor *cyan = [UIColor colorWithRed:0.35 green:0.86 blue:1 alpha:1];
-    UIColor *muted = [UIColor colorWithRed:0.62 green:0.73 blue:0.84 alpha:1];
-    UIColor *mint = [UIColor colorWithRed:0.39 green:0.94 blue:0.74 alpha:1];
-    UIColor *ink = [UIColor colorWithRed:0.05 green:0.11 blue:0.18 alpha:1];
-    self.contentView.backgroundColor = [UIColor colorWithRed:0.095 green:0.17 blue:0.255 alpha:1];
+    UIColor *accent = StyleManager.accent;
+    UIColor *muted = StyleManager.secondaryInk;
+    UIColor *signal = StyleManager.signal;
+    UIColor *ink = StyleManager.ink;
+    self.contentView.backgroundColor = UIColor.whiteColor;
     BOOL current = number && enabled && !completed;
     self.contentView.layer.borderWidth = current ? 2 : 1;
-    self.contentView.layer.borderColor = current ? cyan.CGColor : [muted colorWithAlphaComponent:0.18].CGColor;
+    self.contentView.layer.borderColor = current ? accent.CGColor : [muted colorWithAlphaComponent:0.18].CGColor;
     self.numberLabel.text = number ? [NSString stringWithFormat:@"%02ld", (long)number] : nil;
-    self.numberLabel.textColor = completed ? mint : (enabled ? cyan : muted);
-    self.textLabel.textColor = enabled ? UIColor.whiteColor : [UIColor colorWithWhite:0.84 alpha:1];
+    self.numberLabel.textColor = completed ? signal : (enabled ? accent : muted);
+    self.textLabel.textColor = enabled ? ink : muted;
     self.textLabel.accessibilityValue = completed ? @"Completed" : (enabled ? nil : @"Locked");
     self.textLabel.accessibilityTraits = enabled ? UIAccessibilityTraitStaticText :
         UIAccessibilityTraitNotEnabled | UIAccessibilityTraitStaticText;
-    self.imageView.alpha = enabled ? 1 : 0.28;
+    self.imageView.alpha = enabled ? 1 : 0.65;
     self.tickView.hidden = !number;
     NSString *icon = completed ? @"checkmark" : (enabled ? @"arrow.right" : @"lock.fill");
     self.tickView.image = [UIImage systemImageNamed:icon withConfiguration:
         [UIImageSymbolConfiguration configurationWithPointSize:15 weight:UIImageSymbolWeightBold]];
-    self.tickView.backgroundColor = completed ? mint : (enabled ? cyan : ink);
-    self.tickView.tintColor = enabled ? ink : muted;
+    self.tickView.backgroundColor = completed ? signal : (enabled ? accent : [StyleManager rgb:0xE7EDF5]);
+    self.tickView.tintColor = enabled ? UIColor.whiteColor : muted;
     [self setNeedsLayout];
 }
 

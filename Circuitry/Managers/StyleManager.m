@@ -10,6 +10,12 @@
 
 @implementation StyleManager
 
++ (UIColor *)ink { return [self rgb:0x192E48]; }
++ (UIColor *)secondaryInk { return [self rgb:0x53677E]; }
++ (UIColor *)accent { return [self rgb:0x245CD9]; }
++ (UIColor *)paper { return [self rgb:0xF5F8FC]; }
++ (UIColor *)signal { return [self rgb:0x008560]; }
+
 + (instancetype) shared {
     static id shared = nil;
     if (!shared) shared = [self new];
@@ -28,13 +34,13 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     UINavigationBar *prototype = [UINavigationBar appearance];
-    UIColor *barColor = [StyleManager rgb:0x122639];
-    UIColor *textColor = [UIColor whiteColor];
+    UIColor *barColor = UIColor.whiteColor;
+    UIColor *textColor = StyleManager.ink;
     NSDictionary *titleAttributes = @{
-        NSForegroundColorAttributeName:[UIColor whiteColor]
+        NSForegroundColorAttributeName:textColor
     };
 
-    prototype.tintColor = textColor;
+    prototype.tintColor = StyleManager.accent;
     prototype.barTintColor = barColor;
     prototype.translucent = NO;
     prototype.titleTextAttributes = titleAttributes;

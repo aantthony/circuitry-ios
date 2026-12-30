@@ -7,8 +7,10 @@
 //
 
 #import "TutorialPage3ViewController.h"
+#import "Viewport.h"
 
 @interface TutorialPage3ViewController ()
+@property (weak, nonatomic) IBOutlet UIImageView *illustration;
 @property (weak, nonatomic) IBOutlet UILabel *descriptionText;
 
 @end
@@ -17,11 +19,7 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    _descriptionText.layer.shadowColor   = [[UIColor blackColor] CGColor];
-    _descriptionText.layer.shadowOffset  = CGSizeMake(0.0, 1.0);
-    _descriptionText.layer.shadowRadius  = 2.0;
-    _descriptionText.layer.shadowOpacity = 1.0;
-    _descriptionText.layer.masksToBounds = NO;
+    NSURL *example = [NSBundle.mainBundle URLForResource:@"015" withExtension:nil subdirectory:@"Problems"];
+    self.illustration.image = [Viewport problemPreview:example];
 }
-
 @end

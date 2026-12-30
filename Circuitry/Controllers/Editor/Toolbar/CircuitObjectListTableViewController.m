@@ -7,13 +7,14 @@
 //
 
 #import "CircuitObjectListTableViewController.h"
+#import "StyleManager.h"
 #import "ToolbeltItem.h"
 #import "ToolbeltItemTableViewCell.h"
 #import "CircuitDocument.h"
 #import "ProblemSet.h"
 #import "ProblemSetProblemInfo.h"
 
-@interface CircuitObjectListTableViewController () <UISearchBarDelegate>
+@interface CircuitObjectListTableViewController () <UISearchBarDelegate, UITableViewDragDelegate>
 @property (weak, nonatomic) IBOutlet UISearchBar *searchBar;
 @property (nonatomic) CircuitDocument *document;
 
@@ -24,6 +25,44 @@
 @end
 
 @implementation CircuitObjectListTableViewController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.tableView.dragDelegate = self;
+    self.tableView.dragInteractionEnabled = YES;
+    self.tableView.backgroundColor = [UIColor whiteColor];
+    self.tableView.separatorInset = UIEdgeInsetsMake(0, 16, 0, 16);
+    self.tableView.separatorColor = [StyleManager rgb:0xE0E7EF];
+    self.tableView.rowHeight = 68;
+    self.tableView.indicatorStyle = UIScrollViewIndicatorStyleBlack;
+
+    UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.tableView.bounds.size.width, 76)];
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(16, 14, 210, 26)];
+    title.text = @"Components";
+    title.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
+    title.textColor = StyleManager.ink;
+    title.accessibilityTraits = UIAccessibilityTraitHeader;
+    [header addSubview:title];
+    UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(16, 42, 210, 20)];
+    hint.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
+    hint.textColor = StyleManager.accent;
+    hint.text = @"Tap to add or drag to place";
+    [header addSubview:hint];
+    self.tableView.tableHeaderView = header;
+}
+
+- (NSArray<UIDragItem *> *)tableView:(UITableView *)tableView itemsForBeginningDragSession:(id<UIDragSession>)session atIndexPath:(NSIndexPath *)indexPath {
+    ToolbeltItem *item = self.items[indexPath.row];
+    if (!item.isAvailable) return @[];
+    session.localContext = self;
+    UIDragItem *drag = [[UIDragItem alloc] initWithItemProvider:[[NSItemProvider alloc] init]];
+    drag.localObject = item;
+    return @[drag];
+}
+
+- (BOOL)tableView:(UITableView *)tableView dragSessionIsRestrictedToDraggingApplication:(id<UIDragSession>)session {
+    return YES;
+}
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
