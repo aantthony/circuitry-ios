@@ -7,5 +7,5 @@
 //
 
 @interface TutorialPage2ViewController : UIViewController
-
+@property (nonatomic) BOOL demoVisible;
 @end

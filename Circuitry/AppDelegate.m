@@ -1,4 +1,5 @@
 #import "AppDelegate.h"
+#import "CircuitSounds.h"
 #import "StyleManager.h"
 
 @interface AppDelegate()
@@ -6,6 +7,7 @@
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    [CircuitSounds prepare];
     [StyleManager.shared application:application didFinishLaunchingWithOptions:launchOptions];
     
     return YES;

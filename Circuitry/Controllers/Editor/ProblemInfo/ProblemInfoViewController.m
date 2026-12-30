@@ -7,6 +7,7 @@
 //
 
 #import "ProblemInfoViewController.h"
+#import "StyleManager.h"
 
 #import "CircuitDocument.h"
 #import "ProblemSetProblemInfo.h"
@@ -30,19 +31,44 @@
     [super viewDidLoad];
     _congratsView.alpha = 0.0;
     _congratsView.hidden = YES;
+    UIColor *surface = [UIColor whiteColor];
+    self.view.backgroundColor = surface;
+    self.titleLabel.superview.backgroundColor = surface;
+    self.titleLabel.textColor = StyleManager.ink;
+    self.titleLabel.font = [UIFont systemFontOfSize:20 weight:UIFontWeightSemibold];
+    self.titleLabel.adjustsFontSizeToFitWidth = YES;
+    self.titleLabel.minimumScaleFactor = 0.7;
+    self.bodyLabel.textColor = StyleManager.secondaryInk;
+    self.bodyLabel.numberOfLines = 0;
+    self.upArrow.image = [UIImage systemImageNamed:@"chevron.up"];
+    self.downArrow.image = [UIImage systemImageNamed:@"chevron.down"];
+    self.upArrow.tintColor = self.downArrow.tintColor = StyleManager.ink;
+    self.upArrow.contentMode = self.downArrow.contentMode = UIViewContentModeScaleAspectFit;
     [self createHintButton];
     self.isMinimised = NO;
     self.document = _document;
 }
 
-- (void)createHintButton {
-    CGRect titleFrame = self.titleLabel.frame;
-    titleFrame.size.width = self.view.bounds.size.width - 155;
-    self.titleLabel.frame = titleFrame;
+- (CGFloat)expandedHeightForWidth:(CGFloat)width {
+    if (!self.congratsView.hidden) return 258;
+    CGSize body = [self.bodyLabel sizeThatFits:CGSizeMake(MAX(1, width - 40), CGFLOAT_MAX)];
+    return MIN(258, 90 + ceil(body.height));
+}
 
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = self.view.bounds.size.width;
+    CGFloat right = self.hintButton.hidden ? 64 : 164;
+    self.titleLabel.frame = CGRectMake(20, 12, MAX(0, width - right - 20), 32);
+    self.hintButton.frame = CGRectMake(width - 151, 7, 96, 44);
+    self.bodyLabel.frame = CGRectMake(20, 58, MAX(0, width - 40), [self expandedHeightForWidth:width] - 90);
+}
+
+- (void)createHintButton {
     UIButton *hintButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    hintButton.frame = CGRectMake(self.view.bounds.size.width - 124, 12, 74, 32);
-    hintButton.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleBottomMargin;
+    hintButton.tintColor = StyleManager.accent;
+    hintButton.backgroundColor = [hintButton.tintColor colorWithAlphaComponent:0.12];
+    hintButton.layer.cornerRadius = 22;
     hintButton.titleLabel.font = [UIFont systemFontOfSize:16.0];
     [hintButton setTitle:@"Hint" forState:UIControlStateNormal];
     [hintButton addTarget:self action:@selector(showNextHint:) forControlEvents:UIControlEventTouchUpInside];
@@ -78,8 +104,6 @@
 - (IBAction)didTapProblemDescriptionToHide:(UILongPressGestureRecognizer *)sender {
     if (sender.state == UIGestureRecognizerStateEnded) {
         [self.delegate problemInfoViewController:self requestToggleVisibility:sender];
-    } else if (sender.state == UIGestureRecognizerStateBegan) {
-        [self.delegate problemInfoViewController:self willToggleVisibility:sender];
     }
 }
 

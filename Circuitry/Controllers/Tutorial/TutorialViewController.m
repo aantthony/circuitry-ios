@@ -7,181 +7,120 @@
 //
 
 #import "TutorialViewController.h"
+#import "TutorialPage2ViewController.h"
+#import "StyleManager.h"
+
+void LayoutTutorialPage(UIView *page, UIView *illustration, UILabel *caption) {
+    illustration.layer.cornerRadius = 22;
+    illustration.layer.cornerCurve = kCACornerCurveContinuous;
+    illustration.clipsToBounds = YES;
+    CGRect bounds = page.safeAreaLayoutGuide.layoutFrame;
+    CGFloat width = bounds.size.width, height = bounds.size.height;
+    CGFloat fontSize = height < 600 ? 20 : 24;
+    caption.font = [UIFont fontWithName:@"Avenir-Book" size:fontSize] ?: [UIFont systemFontOfSize:fontSize];
+    CGFloat textWidth = MAX(1, MIN(width - 48, 520));
+    CGFloat textHeight = ceil([caption sizeThatFits:CGSizeMake(textWidth, CGFLOAT_MAX)].height);
+    CGFloat gap = height < 600 ? 20 : 40;
+    CGFloat aspect = 16.0 / 9.0;
+    CGFloat w = MAX(1, MIN(MIN(width - 64, 900), (height - textHeight - gap - 36) * aspect));
+    CGFloat h = w / aspect;
+    CGFloat top = CGRectGetMidY(bounds) - (h + gap + textHeight) / 2;
+    illustration.frame = CGRectMake(CGRectGetMidX(bounds) - w / 2, top, w, h);
+    caption.frame = CGRectMake(CGRectGetMidX(bounds) - textWidth / 2, top + h + gap, textWidth, textHeight);
+}
 
 @interface TutorialViewController () <UIScrollViewDelegate>
-@property (weak, nonatomic) IBOutlet UIImageView *image1;
-@property (weak, nonatomic) IBOutlet UIImageView *image2;
-@property (weak, nonatomic) IBOutlet UIImageView *image3;
 @property (weak, nonatomic) IBOutlet UIButton *button;
 @property (weak, nonatomic) IBOutlet UIScrollView *scrollView;
 @property (weak, nonatomic) IBOutlet UIPageControl *pageControl;
-@property (nonatomic) BOOL buttonEnabled;
-@property (nonatomic) BOOL overridesMacWindowAppearance;
-@property (nonatomic) UIUserInterfaceStyle previousWindowUserInterfaceStyle;
-@property (weak, nonatomic) UIWindow *appearanceWindow;
+@property (nonatomic) CAGradientLayer *shade;
+@property (nonatomic, weak) TutorialPage2ViewController *wiringPage;
 @end
 
 @implementation TutorialViewController
 
 static int pageCount = 3;
 
-- (void)overrideMacWindowAppearanceIfNeeded:(UIWindow *)window {
-    if (@available(iOS 14.0, *)) {
-        if (NSProcessInfo.processInfo.iOSAppOnMac && window && !self.overridesMacWindowAppearance) {
-            self.previousWindowUserInterfaceStyle = window.overrideUserInterfaceStyle;
-            window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-            self.appearanceWindow = window;
-            self.overridesMacWindowAppearance = YES;
-        }
-    }
-}
-
-- (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
-{
-    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) {
-        // Custom initialization
-    }
-    return self;
-}
-
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    _buttonEnabled = NO;
-    _button.alpha = 0.0;
-    _button.layer.cornerRadius = 4.0;
-    _button.layer.borderColor = [[UIColor whiteColor] CGColor];
-    _button.layer.borderWidth = 2.0;
-    
-    CGFloat width = self.view.bounds.size.width;
-    CGFloat height = self.view.bounds.size.height;
-    _scrollView.contentSize = CGSizeMake(pageCount * width, height);
-    
+    self.shade = [CAGradientLayer layer];
+    self.shade.colors = @[(id)[StyleManager rgb:0xE1EDFF].CGColor, (id)UIColor.whiteColor.CGColor];
+    [self.view.layer insertSublayer:self.shade below:self.scrollView.layer];
+    self.button.backgroundColor = StyleManager.accent;
+    self.button.layer.cornerRadius = 27;
+    self.button.titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightSemibold];
+    [self.button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    self.pageControl.currentPageIndicatorTintColor = StyleManager.accent;
+    self.pageControl.pageIndicatorTintColor = [StyleManager rgb:0xBECDE1];
+    self.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+
     for(int i = 0; i < pageCount; i++) {
         UIViewController *v1 = [self viewControllerAtIndex:i storyboard:self.storyboard];
+        if ([v1 isKindOfClass:TutorialPage2ViewController.class]) self.wiringPage = (TutorialPage2ViewController *)v1;
         [self addChildViewController:v1];
         v1.view.backgroundColor = [UIColor clearColor];
-        v1.view.frame = CGRectMake(i * width, 0, width, height);
         [_scrollView addSubview:v1.view];
         [v1 didMoveToParentViewController:self];
     }
     
-    [self configureBackgroundFade];
+    [self updateButtonTitle];
 }
 
-- (void)viewWillAppear:(BOOL)animated {
-    [super viewWillAppear:animated];
-
-    UIWindow *window = self.presentingViewController.view.window ?: self.view.window;
-    [self overrideMacWindowAppearanceIfNeeded:window];
-}
-
-- (void)viewDidAppear:(BOOL)animated {
-    [super viewDidAppear:animated];
-    [self overrideMacWindowAppearanceIfNeeded:self.view.window];
-}
-
-- (void)viewDidDisappear:(BOOL)animated {
-    [super viewDidDisappear:animated];
-
-    if (@available(iOS 14.0, *)) {
-        if (self.overridesMacWindowAppearance) {
-            self.appearanceWindow.overrideUserInterfaceStyle = self.previousWindowUserInterfaceStyle;
-            self.appearanceWindow = nil;
-            self.overridesMacWindowAppearance = NO;
-        }
+- (void)updateButtonTitle {
+    NSString *title = self.pageControl.currentPage == pageCount - 1 ? @"Get Started" : @"Next";
+    if (![self.button.currentTitle isEqualToString:title]) {
+        [self.button setTitle:title forState:UIControlStateNormal];
     }
 }
 
-- (UIImageView *) imageViewForIndex:(int)index {
-    if (index == 0) return _image1;
-    if (index == 1) return _image2;
-    if (index == 2) return _image3;
-    return nil;
-}
-
-- (void) configureBackgroundFade {
-    CGFloat width = self.view.bounds.size.width;
-    CGFloat x = _scrollView.contentOffset.x;
-    int page = x / width;
-    double offset = fmod(x, width) / width;
-    int i;
-    for (i = 0; i <= page; i++) {
-        [self imageViewForIndex:i].alpha = 1.0;
-    }
-    [self imageViewForIndex:i].alpha = offset;
-    i++;
-    for (; i < pageCount; i++) {
-        [self imageViewForIndex:i].alpha = 0.0;
-    }
-    BOOL buttonEnabled = (page >= 2 || (page >=1 && offset > 0.3));
-    self.buttonEnabled = buttonEnabled;
-}
-
-- (void) setButtonEnabled:(BOOL) buttonEnabled {
-    if (_buttonEnabled == buttonEnabled) return;
-    _button.enabled = buttonEnabled;
-    _pageControl.enabled = !buttonEnabled;
-    
-    [UIView animateWithDuration:0.3 animations:^{
-        self.button.alpha = buttonEnabled ? 1.0 : 0.0;
-        self.pageControl.alpha = buttonEnabled ? 0.0 : 1.0;
-    }];
-    _buttonEnabled = buttonEnabled;
-}
 - (IBAction)changePageControl:(id)sender {
-    [UIView animateWithDuration:0.4 animations:^{
-        CGFloat x = self.pageControl.currentPage * self.view.bounds.size.width;
-        self.scrollView.contentOffset = CGPointMake(x, 0);
-    }];
+    [self updateButtonTitle];
+    CGFloat x = self.pageControl.currentPage * self.scrollView.bounds.size.width;
+    [self.scrollView setContentOffset:CGPointMake(x, 0) animated:YES];
 }
 
-- (void) configureSubviewLayouts {
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
     CGFloat width = self.view.bounds.size.width;
     CGFloat height = self.view.bounds.size.height;
-    _image1.frame = CGRectMake(0, 0, width, height);
-    _image2.frame = CGRectMake(0, 0, width, height);
-    _image3.frame = CGRectMake(0, 0, width, height);
-    
-    _scrollView.frame = CGRectMake(0, 0, width, height);
-    _scrollView.contentSize = CGSizeMake(pageCount * width, height);
-    
-    for(int i = 0; i < pageCount; i++) {
-        UIView *v  = [[_scrollView subviews] objectAtIndex:i];
-        v.frame = CGRectMake(i * width, 0, width, height);
+    self.shade.frame = self.view.bounds;
+
+    // Changing the button title can trigger layout in the middle of a swipe.
+    // Only realign the pages when the viewport width actually changes.
+    BOOL widthChanged = self.scrollView.contentSize.width != pageCount * width;
+    NSInteger page = self.pageControl.currentPage;
+    self.scrollView.frame = self.view.bounds;
+    self.scrollView.contentSize = CGSizeMake(pageCount * width, height);
+    CGFloat pageHeight = MAX(0, height - 120 - self.view.safeAreaInsets.bottom);
+    for (NSInteger i = 0; i < pageCount; i++) {
+        self.childViewControllers[i].view.frame = CGRectMake(i * width, 0, width, pageHeight);
     }
-    
-    CGFloat x = _pageControl.currentPage * self.view.bounds.size.width;
-    _scrollView.contentOffset = CGPointMake(x, 0);
+    if (widthChanged) {
+        self.scrollView.contentOffset = CGPointMake(page * width, 0);
+    }
 }
 
-- (void) scrollViewDidEndScrollingAnimation:(UIScrollView *)scrollView {
-    _pageControl.currentPage = _scrollView.contentOffset.x / self.view.bounds.size.width;
-}
-
-- (void) scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
-    _pageControl.currentPage = _scrollView.contentOffset.x / self.view.bounds.size.width;
-}
-
-- (void) scrollViewDidScroll:(UIScrollView *)scrollView {
-    [self configureBackgroundFade];
-}
-
-- (void) viewWillLayoutSubviews {
-    [super viewWillLayoutSubviews];
-    [self configureSubviewLayouts];
-}
-- (void) viewDidLayoutSubviews {
-    [super viewDidLayoutSubviews];
-    [self configureSubviewLayouts];
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+    CGFloat width = scrollView.bounds.size.width;
+    if (width <= 0) return;
+    self.wiringPage.demoVisible = fabs(scrollView.contentOffset.x / width - 1) < 0.99;
+    if (!scrollView.dragging && !scrollView.decelerating) return;
+    NSInteger page = lround(scrollView.contentOffset.x / width);
+    self.pageControl.currentPage = MAX(0, MIN(pageCount - 1, page));
+    [self updateButtonTitle];
 }
 
 - (UIStatusBarStyle) preferredStatusBarStyle {
-    return UIStatusBarStyleLightContent;
+    return UIStatusBarStyleDarkContent;
 }
 
 - (IBAction)continue:(id)sender {
+    if (self.pageControl.currentPage < pageCount - 1) {
+        self.pageControl.currentPage++;
+        [self changePageControl:self.pageControl];
+        return;
+    }
     [self.delegate tutorialViewController:self didFinishWithResult:YES];
     
     [self dismissViewControllerAnimated:YES completion:nil];

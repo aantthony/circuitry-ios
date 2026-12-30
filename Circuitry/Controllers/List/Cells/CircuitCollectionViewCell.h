@@ -11,7 +11,7 @@
 @interface CircuitCollectionViewCell : UICollectionViewCell
 @property (nonatomic) IBOutlet UILabel *textLabel;
 @property (nonatomic) IBOutlet CircuitListImageView *imageView;
-@property (nonatomic) IBOutlet UIView *tickView;
-@property (nonatomic, getter=isRounded) BOOL rounded;
+@property (nonatomic) IBOutlet UIImageView *tickView;
+- (void)configureProblemNumber:(NSInteger)number completed:(BOOL)completed enabled:(BOOL)enabled;
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 @end

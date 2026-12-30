@@ -7,6 +7,9 @@
 //
 
 #import "CircuitListViewController.h"
+#import "StyleManager.h"
+#import "CircuitSounds.h"
+#import "Viewport.h"
 
 #import "CircuitDocument.h"
 #import "ProblemSet.h"
@@ -58,6 +61,49 @@
 
 @end
 
+static CGFloat LibraryMargin(CGFloat width) {
+    return width < 600 ? 16 : 36;
+}
+
+@interface CircuitLibraryHeader : UICollectionReusableView
+@property (nonatomic) UILabel *title;
+@property (nonatomic) UILabel *detail;
+@property (nonatomic) UIProgressView *progress;
+@end
+
+@implementation CircuitLibraryHeader
+- (instancetype)initWithFrame:(CGRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        _title = [[UILabel alloc] init];
+        _title.textColor = StyleManager.ink;
+        _title.accessibilityTraits = UIAccessibilityTraitHeader;
+        _detail = [[UILabel alloc] init];
+        _detail.font = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
+        _detail.textColor = StyleManager.secondaryInk;
+        _progress = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
+        _progress.progressTintColor = StyleManager.signal;
+        _progress.trackTintColor = [StyleManager rgb:0xDCE5EE];
+        _progress.isAccessibilityElement = NO;
+        [self addSubview:_title];
+        [self addSubview:_detail];
+        [self addSubview:_progress];
+    }
+    return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGFloat width = self.bounds.size.width;
+    CGFloat margin = LibraryMargin(width);
+    BOOL compact = width < 500;
+    self.title.font = [UIFont systemFontOfSize:compact ? 26 : 34 weight:UIFontWeightBold];
+    self.title.frame = CGRectMake(margin, compact ? 10 : 28, width - 2 * margin, 44);
+    self.detail.textAlignment = compact ? NSTextAlignmentLeft : NSTextAlignmentRight;
+    self.detail.frame = CGRectMake(margin, compact ? 54 : (self.progress.hidden ? 39 : 31), width - 2 * margin, 22);
+    self.progress.frame = CGRectMake(width - margin - 140, compact ? 64 : 62, 140, 4);
+}
+@end
+
 @interface CircuitListViewController () <UIViewControllerTransitioningDelegate, UINavigationControllerDelegate, MFMailComposeViewControllerDelegate, CircuitDocumentViewControllerDelegate>
 @property (nonatomic) NSMutableArray *circuits;
 @property (nonatomic) ProblemSet *problemSet;
@@ -69,8 +115,6 @@
 @property (weak, nonatomic) IBOutlet UISegmentedControl *segmentControl;
 @property (nonatomic) CircuitDocument *presentingDocument;
 @property (nonatomic) BOOL displayingProblems;
-@property (nonatomic) UIImageView *backgroundImageView;
-@property (nonatomic) BOOL canHandleRoundedViews;
 @end
 
 @implementation CircuitListViewController
@@ -88,15 +132,23 @@
 }
 
 - (UICollectionReusableView *)collectionView:(UICollectionView *)collectionView viewForSupplementaryElementOfKind:(NSString *)kind atIndexPath:(NSIndexPath *)indexPath {
-    
-    UICollectionReusableView *reusableview = nil;
-    
-    if (kind == UICollectionElementKindSectionHeader) {
-        UICollectionReusableView *headerView = [collectionView dequeueReusableSupplementaryViewOfKind:UICollectionElementKindSectionHeader withReuseIdentifier:@"CircuitListHeader" forIndexPath:indexPath];
-        
-        reusableview = headerView;
+    CircuitLibraryHeader *header = [collectionView dequeueReusableSupplementaryViewOfKind:kind
+        withReuseIdentifier:@"CircuitListHeader" forIndexPath:indexPath];
+    header.title.text = self.displayingProblems ? @"Logic problems" : @"My circuits";
+    if (self.displayingProblems) {
+        NSInteger completed = 0;
+        for (ProblemSetProblemInfo *problem in self.problemSet.problems) {
+            if (problem.isCompleted) completed++;
+        }
+        NSUInteger count = self.problemSet.problems.count;
+        header.detail.text = [NSString stringWithFormat:@"%ld of %lu solved", (long)completed, (unsigned long)count];
+        header.progress.progress = count ? (float)completed / count : 0;
+    } else {
+        header.detail.text = self.circuits.count == 1 ? @"1 circuit" :
+            [NSString stringWithFormat:@"%lu circuits", (unsigned long)self.circuits.count];
     }
-    return reusableview;
+    header.progress.hidden = !self.displayingProblems;
+    return header;
 }
 
 - (void) createAndOpenNewDocumentWithURL:(NSURL *)url {
@@ -251,27 +303,11 @@
 
 - (void) setDisplayingProblems:(BOOL)displayingProblems {
     _displayingProblems = displayingProblems;
-    if (_displayingProblems) {
-        _segmentControl.selectedSegmentIndex = 0;
-        _createButton.enabled = NO;
-        self.navigationItem.leftBarButtonItem = nil;
-        self.title = @"Problems";
-        self.backgroundImageView.image = [UIImage imageNamed:@"tutorial-bg-3.jpg"];
-        [self.collectionView reloadData];
-        self.collectionView.backgroundColor = [UIColor colorWithRed:109/255.0 green:141/255.0 blue:186/255.0 alpha:1.0];
-    } else {
-        _segmentControl.selectedSegmentIndex = 1;
-        _createButton.enabled = YES;
-        self.navigationItem.leftBarButtonItem = _createButton;
-        self.title = @"Playground";
-        self.backgroundImageView.image = [UIImage imageNamed:@"bgblur"];
-        self.collectionView.backgroundColor = [UIColor blackColor];
-        [self.collectionView reloadData];
-    }
-    
-//    self.backgroundImageView.image = nil;
-    self.backgroundImageView.backgroundColor = self.collectionView.backgroundColor;
-    self.backgroundImageView.backgroundColor = [UIColor blackColor];
+    self.segmentControl.selectedSegmentIndex = displayingProblems ? 0 : 1;
+    self.createButton.enabled = !displayingProblems;
+    self.navigationItem.leftBarButtonItem = displayingProblems ? nil : self.createButton;
+    self.title = displayingProblems ? @"Problems" : @"Playground";
+    [self.collectionView reloadData];
 }
 
 - (IBAction)didChangeCircuitsProblemsSegment:(UISegmentedControl *)sender {
@@ -280,10 +316,6 @@
     } else {
         self.displayingProblems = NO;
     }
-}
-
-- (void) preload {
-    return;
 }
 
 - (IBAction) didLongPress:(UILongPressGestureRecognizer *)sender {
@@ -369,25 +401,29 @@
     [controller dismissViewControllerAnimated:YES completion:nil];
 }
 
-- (IBAction)optionsPanel:(UIBarButtonItem *)sender {
-        
-    UIAlertController *actionSheet = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"About Circuitry" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self performSegueWithIdentifier:@"ShowTutorialAgain" sender:action];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Send Feedback" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self showSendFeedback];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Source Code on GitHub" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self showSourceCode];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Legal & Attributions" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self performSegueWithIdentifier:@"ShowBoringInfo" sender:action];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    actionSheet.popoverPresentationController.barButtonItem = sender;
-    [self presentViewController:actionSheet animated:YES completion:nil];
-    
+- (UIMenu *)optionsMenu {
+    __weak typeof(self) weakSelf = self;
+    UIImage *speaker = [UIImage systemImageNamed:CircuitSounds.enabled ? @"speaker.wave.2" : @"speaker.slash"];
+    UIAction *sounds = [UIAction actionWithTitle:@"Sound Effects" image:speaker identifier:nil handler:^(UIAction *action) {
+        CircuitSounds.enabled = !CircuitSounds.enabled;
+        weakSelf.navigationItem.rightBarButtonItem.menu = [weakSelf optionsMenu];
+    }];
+    sounds.state = CircuitSounds.enabled ? UIMenuElementStateOn : UIMenuElementStateOff;
+    return [UIMenu menuWithChildren:@[
+        [UIAction actionWithTitle:@"About Circuitry" image:[UIImage systemImageNamed:@"info.circle"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf performSegueWithIdentifier:@"ShowTutorialAgain" sender:action];
+        }],
+        sounds,
+        [UIAction actionWithTitle:@"Send Feedback" image:[UIImage systemImageNamed:@"envelope"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf showSendFeedback];
+        }],
+        [UIAction actionWithTitle:@"Source Code on GitHub" image:[UIImage systemImageNamed:@"chevron.left.forwardslash.chevron.right"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf showSourceCode];
+        }],
+        [UIAction actionWithTitle:@"Legal & Attributions" image:[UIImage systemImageNamed:@"doc.text"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf performSegueWithIdentifier:@"ShowBoringInfo" sender:action];
+        }]
+    ]];
 }
 
 #pragma mark -
@@ -396,7 +432,13 @@
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
     if (!_displayingProblems) {
         if (indexPath.row == 0) {
-            return [self.collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitCreatePrototypeCell" forIndexPath:indexPath];
+            CircuitCollectionViewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitCreatePrototypeCell" forIndexPath:indexPath];
+            cell.imageView.contentMode = UIViewContentModeCenter;
+            cell.imageView.backgroundColor = [StyleManager rgb:0xEAF1FF];
+            cell.imageView.tintColor = StyleManager.accent;
+            cell.imageView.image = [UIImage systemImageNamed:@"plus.circle" withConfiguration:
+                [UIImageSymbolConfiguration configurationWithPointSize:48 weight:UIImageSymbolWeightMedium]];
+            return cell;
         }
         
         CircuitCollectionViewCell *cell = [self.collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitListPrototypeCell" forIndexPath:indexPath];
@@ -407,29 +449,16 @@
         if (!cell.textLabel.text.length) {
             cell.textLabel.text = @"Untitled";
         }
-        cell.rounded = NO;
+        [cell configureProblemNumber:0 completed:NO enabled:YES];
         cell.imageView.image = item.image ?: [UIImage imageNamed:@"blank"];
-        cell.textLabel.textColor = [UIColor whiteColor];
-        cell.tickView.hidden = YES;
         return cell;
     } else {
         CircuitCollectionViewCell *cell = [self.collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitListPrototypeCell" forIndexPath:indexPath];
         
         ProblemSetProblemInfo *item = [_problemSet.problems objectAtIndex:indexPath.row];
-        cell.rounded = _canHandleRoundedViews;
-        if (item.isAccessible) {
-            cell.textLabel.text = item.title;
-            cell.imageView.image = [UIImage imageNamed:item.imageName];
-            cell.textLabel.textColor = [UIColor whiteColor];
-            cell.enabled = YES;
-        } else {
-            cell.imageView.image = [UIImage imageNamed:@"level-locked"];
-            cell.textLabel.text = @"Locked";
-            cell.textLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.8];
-            cell.enabled = NO;
-        }
-        cell.tickView.hidden = !item.isCompleted;
-        
+        cell.textLabel.text = item.title;
+        cell.imageView.image = [UIImage imageNamed:item.imageName] ?: [Viewport problemPreview:item.documentURL];
+        [cell configureProblemNumber:indexPath.item + 1 completed:item.isCompleted enabled:item.isAccessible];
         return cell;
     }
     
@@ -447,33 +476,39 @@
     return;
 }
 
-- (UIImageView *) backgroundImageView {
-    if (!_backgroundImageView) {
-        UIImage *img = [UIImage imageNamed:@"tutorial-bg-3.jpg"];
-        _backgroundImageView = [[UIImageView alloc] initWithImage:img];
-        _backgroundImageView.alpha = 0.7;
-        _backgroundImageView.contentMode = UIViewContentModeScaleAspectFill;
-    }
-    return _backgroundImageView;
-}
-
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.transitioningDelegate = self;
-    self.collectionView.backgroundView = self.backgroundImageView;
-    
+    self.navigationItem.rightBarButtonItem.menu = [self optionsMenu];
+    self.navigationItem.rightBarButtonItem.accessibilityLabel = @"More options";
+    self.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+    self.collectionView.backgroundColor = StyleManager.paper;
+    [self.collectionView registerClass:CircuitLibraryHeader.class
+           forSupplementaryViewOfKind:UICollectionElementKindSectionHeader withReuseIdentifier:@"CircuitListHeader"];
+    self.segmentControl.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+    self.segmentControl.selectedSegmentTintColor = UIColor.whiteColor;
+    [self.segmentControl setTitleTextAttributes:@{NSForegroundColorAttributeName: StyleManager.accent} forState:UIControlStateSelected];
+    [self.segmentControl setTitleTextAttributes:@{NSForegroundColorAttributeName: StyleManager.secondaryInk} forState:UIControlStateNormal];
     self.displayingProblems = YES;
-    
-    _canHandleRoundedViews = YES;
-    dispatch_async(dispatch_get_global_queue( DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
-        [self preload];
-        dispatch_async(dispatch_get_main_queue(), ^(void){
-        });
-    });
 }
 
-
-
+- (void)viewWillLayoutSubviews {
+    [super viewWillLayoutSubviews];
+    UICollectionViewFlowLayout *layout = (UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout;
+    UIEdgeInsets insets = self.collectionView.adjustedContentInset;
+    CGFloat width = self.collectionView.bounds.size.width - insets.left - insets.right;
+    CGFloat margin = LibraryMargin(width);
+    CGFloat gap = width < 600 ? 12 : 20;
+    CGFloat available = width - 2 * margin;
+    NSInteger columns = MAX(1, floor((available + gap) / (200 + gap)));
+    CGFloat itemWidth = floor((available + gap) / columns) - gap;
+    if (itemWidth <= 0) return;
+    layout.minimumInteritemSpacing = gap;
+    layout.minimumLineSpacing = gap;
+    layout.sectionInset = UIEdgeInsetsMake(0, margin, 32, margin);
+    layout.headerReferenceSize = CGSizeMake(width, 100);
+    layout.itemSize = CGSizeMake(itemWidth, itemWidth + 64);
+}
 
 - (void) viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];

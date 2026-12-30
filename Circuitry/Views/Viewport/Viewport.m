@@ -1,5 +1,5 @@
 #import "Viewport.h"
-#import <CoreImage/CoreImage.h>
+#import "StyleManager.h"
 #import <SpriteKit/SpriteKit.h>
 
 #import "CircuitDocument.h"
@@ -23,12 +23,7 @@
 @property (nonatomic) NSMutableDictionary<NSValue *, SKNode *> *sceneLinkNodes;
 @property (nonatomic) NSMutableDictionary<NSString *, SKNode *> *sceneNoteNodes;
 @property (nonatomic) NSMutableDictionary<NSValue *, SKTexture *> *sceneTextures;
-@property (nonatomic) UIImage *ledOnGreenImage;
-@property (nonatomic) UIImage *ledOnRedImage;
-@property (nonatomic) UIImage *ledOnBlueImage;
-@property (nonatomic) SKTexture *ledOnGreenTexture;
-@property (nonatomic) SKTexture *ledOnRedTexture;
-@property (nonatomic) SKTexture *ledOnBlueTexture;
+@property (nonatomic) NSMutableDictionary<NSString *, SKTexture *> *componentTextures;
 @property (nonatomic) BOOL sceneContentNeedsUpdate;
 @end
 
@@ -39,94 +34,14 @@
     CGFloat _sceneBuildZ;
 }
 
-static SpriteTexturePos gateBackgroundHeight2;
-static SpriteTexturePos gateOutletInactive;
-static SpriteTexturePos gateOutletActive;
-static SpriteTexturePos gateOutletActiveConnected;
-static SpriteTexturePos gateOutletInactiveConnected;
-static SpriteTexturePos switchOn;
-static SpriteTexturePos switchOff;
-
-static SpriteTexturePos gateBackgroundTop;
-static SpriteTexturePos gateBackgroundMiddle;
-static SpriteTexturePos gateBackgroundBottom;
-
-static SpriteTexturePos ledOnGreen;
-static SpriteTexturePos ledOnWhite;
-static SpriteTexturePos ledOff;
+// Preserve the world-space geometry used by saved circuits and gesture hit testing.
 static SpriteTexturePos sevenSegment;
-
-static SpriteTexturePos symbolOR;
-static SpriteTexturePos symbolNOR;
-static SpriteTexturePos symbolXOR;
-static SpriteTexturePos symbolXNOR;
-static SpriteTexturePos symbolAND;
-static SpriteTexturePos symbolJK;
-static SpriteTexturePos symbolSR;
-static SpriteTexturePos symbolSER;
-static SpriteTexturePos symbolT;
-static SpriteTexturePos symbolD;
-static SpriteTexturePos symbolCLKIN;
-static SpriteTexturePos symbolNAND;
-static SpriteTexturePos symbolNOT;
-static SpriteTexturePos symbolHA;
-static SpriteTexturePos symbolFA;
-static SpriteTexturePos symbolPlus;
-static SpriteTexturePos symbolMult;
-
-static SpriteTexturePos letterA;
-static SpriteTexturePos letterB;
-static SpriteTexturePos letterC;
-static SpriteTexturePos letterD;
-static SpriteTexturePos letterE;
-static SpriteTexturePos letterF;
-static SpriteTexturePos letterR;
-static SpriteTexturePos letterS;
-static SpriteTexturePos letterQ;
-static SpriteTexturePos letterX;
-static SpriteTexturePos letterY;
-static SpriteTexturePos letterZ;
-static SpriteTexturePos letterDOT;
-static SpriteTexturePos letter1;
-static SpriteTexturePos letter2;
-static SpriteTexturePos letter3;
-static SpriteTexturePos letter4;
-
-static SpriteTexturePos* letterTable[256];
-static CGFloat radius;
+static const CGFloat gateWidth = 308;
+static const CGFloat radius = 14.5;
 static const CGFloat vSpacing = 33.0;
 
 static CGFloat terminalHitRadius(void) {
     return radius + 36.0;
-}
-
-static UIImage *LEDImageByShiftingHue(UIImage *source, CGFloat angle, CGFloat saturation, CGFloat brightness, CGFloat contrast) {
-    CIImage *input = source.CIImage ?: [CIImage imageWithCGImage:source.CGImage];
-    if (!input) return source;
-
-    CIFilter *hueFilter = [CIFilter filterWithName:@"CIHueAdjust"];
-    [hueFilter setValue:input forKey:kCIInputImageKey];
-    [hueFilter setValue:@(angle) forKey:kCIInputAngleKey];
-
-    CIFilter *colorFilter = [CIFilter filterWithName:@"CIColorControls"];
-    [colorFilter setValue:hueFilter.outputImage forKey:kCIInputImageKey];
-    [colorFilter setValue:@(saturation) forKey:kCIInputSaturationKey];
-    [colorFilter setValue:@(brightness) forKey:kCIInputBrightnessKey];
-    [colorFilter setValue:@(contrast) forKey:kCIInputContrastKey];
-    CIImage *output = colorFilter.outputImage;
-    if (!output) return source;
-
-    // CIContext creation is expensive; share one across the LED variants.
-    static CIContext *context;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        context = [CIContext contextWithOptions:nil];
-    });
-    CGImageRef imageRef = [context createCGImage:output fromRect:input.extent];
-    if (!imageRef) return source;
-    UIImage *result = [UIImage imageWithCGImage:imageRef scale:source.scale orientation:source.imageOrientation];
-    CGImageRelease(imageRef);
-    return result;
 }
 
 - (id)initWithAtlas:(ImageAtlas *)atlas {
@@ -146,90 +61,8 @@ static UIImage *LEDImageByShiftingHue(UIImage *source, CGFloat angle, CGFloat sa
     _translation = CGPointZero;
     _zoomScale = initialScale;
 
-    gateBackgroundHeight2 = [atlas positionForSprite:@"double@2x"];
-    gateOutletInactive = [atlas positionForSprite:@"inactive@2x"];
-    gateOutletActive = [atlas positionForSprite:@"active@2x"];
-    gateOutletActiveConnected = [atlas positionForSprite:@"activeconnected@2x"];
-    gateOutletInactiveConnected = [atlas positionForSprite:@"inactiveconnected@2x"];
-    gateBackgroundTop = [atlas positionForSprite:@"gate-top"];
-    gateBackgroundMiddle = [atlas positionForSprite:@"gate-middle"];
-    gateBackgroundMiddle.v += 1;
-    gateBackgroundMiddle.theight -= 2;
-
-    radius = gateOutletActive.width / 2;
-
-    gateBackgroundBottom = [atlas positionForSprite:@"gate-bottom"];
-    symbolOR = [atlas positionForSprite:@"symbol-or@2x"];
-    symbolNOR = [atlas positionForSprite:@"symbol-nor@2x"];
-    symbolXOR = [atlas positionForSprite:@"symbol-xor@2x"];
-    symbolXNOR = [atlas positionForSprite:@"symbol-xnor@2x"];
-    symbolAND = [atlas positionForSprite:@"symbol-and@2x"];
-    symbolJK = [atlas positionForSprite:@"symbol-jk@2x"];
-    symbolSR = [atlas positionForSprite:@"symbol-sr@2x"];
-    symbolSER = [atlas positionForSprite:@"symbol-ser@2x"];
-    symbolT = [atlas positionForSprite:@"symbol-t@2x"];
-    symbolD = [atlas positionForSprite:@"symbol-d@2x"];
-    symbolCLKIN = [atlas positionForSprite:@"symbol-clkin@2x"];
-    symbolNAND = [atlas positionForSprite:@"symbol-nand@2x"];
-    symbolNOT = [atlas positionForSprite:@"symbol-not@2x"];
-    symbolFA = [atlas positionForSprite:@"symbol-fa@2x"];
-    symbolPlus = [atlas positionForSprite:@"symbol-plus@2x"];
-    symbolMult = [atlas positionForSprite:@"symbol-mult@2x"];
-
-    symbolHA = [atlas positionForSprite:@"symbol-fa@2x"];
-    symbolHA.theight = symbolHA.height = symbolNOT.height;
-
-    switchOn = [atlas positionForSprite:@"switch-on"];
-    switchOff = [atlas positionForSprite:@"switch-off"];
-
-    ledOnGreen = [atlas positionForSprite:@"led-on-green"];
-    ledOnWhite = [atlas positionForSprite:@"led-on"];
-    ledOff = [atlas positionForSprite:@"led-off"];
-    UIImage *greenLED = [atlas imageForSprite:ledOnGreen];
-    _ledOnGreenImage = LEDImageByShiftingHue(greenLED, 0.0, 1.35, -0.01, 1.04);
-    _ledOnRedImage = LEDImageByShiftingHue(greenLED, -(2.0 * M_PI / 3.0), 2.15, -0.03, 1.10);
-    _ledOnBlueImage = LEDImageByShiftingHue(greenLED, 2.0 * M_PI / 3.0, 2.15, -0.03, 1.10);
     sevenSegment = [atlas positionForSprite:@"7seg"];
-
-    letterA = [atlas positionForSprite:@"A@2x"];
-    letterB = [atlas positionForSprite:@"B@2x"];
-    letterC = [atlas positionForSprite:@"C@2x"];
-    letterD = [atlas positionForSprite:@"D@2x"];
-    letterE = [atlas positionForSprite:@"E@2x"];
-    letterF = [atlas positionForSprite:@"F@2x"];
-    letterR = [atlas positionForSprite:@"R@2x"];
-    letterS = [atlas positionForSprite:@"S@2x"];
-    letterQ = [atlas positionForSprite:@"Q@2x"];
-    letterX = [atlas positionForSprite:@"X@2x"];
-    letterY = [atlas positionForSprite:@"Y@2x"];
-    letterZ = [atlas positionForSprite:@"Z@2x"];
-    letter1 = [atlas positionForSprite:@"1@2x"];
-    letter2 = [atlas positionForSprite:@"2@2x"];
-    letter3 = [atlas positionForSprite:@"3@2x"];
-    letter4 = [atlas positionForSprite:@"4@2x"];
-    letterDOT = [atlas positionForSprite:@"Dot@2x"];
-
-    for(int i = 0; i <= 0xff; i++) {
-        letterTable[i] = NULL;
-    }
-    letterTable['A'] = &letterA;
-    letterTable['B'] = &letterB;
-    letterTable['C'] = &letterC;
-    letterTable['D'] = &letterD;
-    letterTable['E'] = &letterE;
-    letterTable['F'] = &letterF;
-    letterTable['R'] = &letterR;
-    letterTable['S'] = &letterS;
-    letterTable['Q'] = &letterQ;
-    letterTable['X'] = &letterX;
-    letterTable['Y'] = &letterY;
-    letterTable['Z'] = &letterZ;
-    letterTable['1'] = &letter1;
-    letterTable['2'] = &letter2;
-    letterTable['3'] = &letter3;
-    letterTable['4'] = &letter4;
-    letterTable['.'] = &letterDOT;
-
+    _componentTextures = [NSMutableDictionary dictionary];
     return self;
 }
 
@@ -245,7 +78,7 @@ static UIImage *LEDImageByShiftingHue(UIImage *source, CGFloat angle, CGFloat sa
 
 static CGVector offsetForOutlet(CircuitProcess *process, int index) {
     CGVector result;
-    result.dx = gateBackgroundHeight2.width - 45.0;
+    result.dx = gateWidth - 45.0;
     if (process->numOutputs == 1) {
         result.dy = 30.0 + vSpacing + index * vSpacing * 2.0;
     } else {
@@ -285,6 +118,18 @@ static CGFloat distanceBetweenVectors(CGVector a, CGVector b) {
     CGVector offset = offsetForOutlet(object->type, outletIndex);
     _highlightOutLinkLocation = CGPointMake(object->pos.x + offset.dx + radius,
                                             object->pos.y + offset.dy + radius);
+}
+
+// Use the same terminal geometry as the editor for a guided wire drag.
+- (CGPoint)moveEditingLinkToward:(CircuitObject *)target inletIndex:(int)index progress:(CGFloat)progress {
+    CircuitObject *source = self.currentEditingLinkSource;
+    CGVector a = offsetForOutlet(source->type, self.currentEditingLinkSourceIndex);
+    CGVector b = offsetForInlet(target->type, index);
+    CGPoint start = CGPointMake(source->pos.x + a.dx, source->pos.y + a.dy);
+    CGPoint end = CGPointMake(target->pos.x + b.dx, target->pos.y + b.dy);
+    CGPoint tip = CGPointMake(start.x + (end.x - start.x) * progress, start.y + (end.y - start.y) * progress);
+    self.currentEditingLinkTargetPosition = tip;
+    return [self screenPointForWorldPoint:CGPointMake(tip.x + radius, tip.y + radius)];
 }
 
 - (void)setSelectedObjectIDs:(NSSet<NSString *> *)selectedObjectIDs {
@@ -351,16 +196,17 @@ static CGFloat distanceBetweenVectors(CGVector a, CGVector b) {
     return distanceBetweenVectors(inletCenter, offset) <= terminalHitRadius() ? link : NULL;
 }
 
-static BOOL expandDrawGate(CircuitObject *object) {
-    return object->type->numOutputs > 2 || object->type->numInputs > 2;
+static CGSize sizeOfObject(CircuitObject *object) {
+    return [Viewport sizeForProcess:object->type];
 }
 
-static CGSize sizeOfObject(CircuitObject *object) {
-    if (expandDrawGate(object)) {
-        int middleHeight = vSpacing * 2 * MAX(object->type->numInputs, object->type->numOutputs);
-        return CGSizeMake(gateBackgroundHeight2.width, gateBackgroundTop.height + middleHeight + gateBackgroundBottom.height);
++ (CGSize)sizeForProcess:(CircuitProcess *)process {
+    int ports = MAX(process->numInputs, process->numOutputs);
+    if (ports > 2) {
+        int middleHeight = vSpacing * 2 * ports;
+        return CGSizeMake(gateWidth, 40 + middleHeight);
     }
-    return CGSizeMake(gateBackgroundHeight2.width, gateBackgroundHeight2.height);
+    return CGSizeMake(gateWidth, 159);
 }
 
 static CGRect momentaryButtonCapRect(CircuitObject *object) {
@@ -458,36 +304,6 @@ static CGRect momentaryButtonCapRect(CircuitObject *object) {
     _translation.y += translation.dy;
 }
 
-- (SpriteTexturePos)textureForProcess:(CircuitProcess *)process {
-    if (process == &CircuitProcessOr) return symbolOR;
-    else if (process == &CircuitProcessNor) return symbolNOR;
-    else if (process == &CircuitProcessXor) return symbolXOR;
-    else if (process == &CircuitProcessXnor) return symbolXNOR;
-    else if (process == &CircuitProcessAnd) return symbolAND;
-    else if (process == &CircuitProcessJK) return symbolJK;
-    else if (process == &CircuitProcessSR) return symbolSR;
-    else if (process == &CircuitProcessSER) return symbolSER;
-    else if (process == &CircuitProcessT) return symbolT;
-    else if (process == &CircuitProcessD) return symbolD;
-    else if (process == &CircuitProcessNand) return symbolNAND;
-    else if (process == &CircuitProcessNot) return symbolNOT;
-    else if (process == &CircuitProcessHA) return symbolHA;
-    else if (process == &CircuitProcessFA) return symbolFA;
-    else if (process == &CircuitProcessAdd4) return symbolPlus;
-    else if (process == &CircuitProcessAdd8) return symbolPlus;
-    else if (process == &CircuitProcessMult4) return symbolMult;
-    else if (process == &CircuitProcessMult8) return symbolMult;
-    else if (process == &CircuitProcessD4) return symbolCLKIN;
-    else if (process == &CircuitProcessD8) return symbolCLKIN;
-    else if (process == &CircuitProcessD16) return symbolCLKIN;
-    else if (process == &CircuitProcessClock) return symbolCLKIN;
-    else if (process == &CircuitProcessSlowClock) return symbolCLKIN;
-
-    SpriteTexturePos pos;
-    pos.u = pos.v = pos.theight = pos.twidth = pos.width = pos.height = 0.0;
-    return pos;
-}
-
 - (CGPoint)screenPointForWorldPoint:(CGPoint)point {
     return CGPointMake(point.x * _zoomScale + _translation.x,
                        point.y * _zoomScale + _translation.y);
@@ -569,8 +385,8 @@ static CGRect momentaryButtonCapRect(CircuitObject *object) {
     SKShapeNode *card = [SKShapeNode shapeNodeWithPath:path];
     CGPathRelease(path);
     card.position = frame.origin;
-    card.fillColor = [UIColor colorWithWhite:1.0 alpha:0.10];
-    card.strokeColor = [UIColor colorWithWhite:1.0 alpha:0.28];
+    card.fillColor = [StyleManager rgb:0xFFF5CA];
+    card.strokeColor = [StyleManager rgb:0xE7C968];
     card.lineWidth = 4.0;
     card.zPosition = 0.0;
     [_sceneBuildTarget addChild:card];
@@ -580,7 +396,7 @@ static CGRect momentaryButtonCapRect(CircuitObject *object) {
     CGPathAddLineToPoint(handlePath, NULL, CGRectGetMaxX(frame), CGRectGetMaxY(frame) - 44.0);
     SKShapeNode *handle = [SKShapeNode shapeNodeWithPath:handlePath];
     CGPathRelease(handlePath);
-    handle.strokeColor = [UIColor colorWithWhite:1.0 alpha:0.35];
+    handle.strokeColor = [StyleManager rgb:0xA07921];
     handle.lineWidth = 5.0;
     handle.lineCap = kCGLineCapRound;
     handle.zPosition = 2.0;
@@ -589,7 +405,7 @@ static CGRect momentaryButtonCapRect(CircuitObject *object) {
     SKLabelNode *label = [SKLabelNode labelNodeWithFontNamed:@"HelveticaNeue-Medium"];
     label.text = note.text.length ? note.text : @"Note";
     label.fontSize = 28.0;
-    label.fontColor = [UIColor colorWithWhite:1.0 alpha:0.92];
+    label.fontColor = StyleManager.ink;
     label.horizontalAlignmentMode = SKLabelHorizontalAlignmentModeLeft;
     label.verticalAlignmentMode = SKLabelVerticalAlignmentModeTop;
     label.numberOfLines = 0;
@@ -600,157 +416,260 @@ static CGRect momentaryButtonCapRect(CircuitObject *object) {
     [_sceneBuildTarget addChild:label];
 }
 
-- (void)addSceneMomentaryButton:(CircuitObject *)object {
-    CGRect hitRect = momentaryButtonCapRect(object);
-    CGPoint center = CGPointMake(CGRectGetMidX(hitRect), CGRectGetMidY(hitRect));
-
-    SKShapeNode *bezel = [SKShapeNode shapeNodeWithCircleOfRadius:62.0];
-    bezel.position = center;
-    bezel.fillColor = [UIColor colorWithWhite:0.38 alpha:1.0];
-    bezel.strokeColor = [UIColor colorWithWhite:0.82 alpha:1.0];
-    bezel.lineWidth = 5.0;
-    bezel.zPosition = [self nextSceneContentZPosition];
-    [_sceneBuildTarget addChild:bezel];
-
-    CGFloat capRadius = object->out ? 46.0 : 53.0;
-    SKShapeNode *cap = [SKShapeNode shapeNodeWithCircleOfRadius:capRadius];
-    cap.position = center;
-    cap.fillColor = object->out
-        ? [UIColor colorWithRed:0.30 green:0.78 blue:0.22 alpha:1.0]
-        : [UIColor colorWithWhite:0.94 alpha:1.0];
-    cap.strokeColor = object->out
-        ? [UIColor colorWithRed:0.08 green:0.32 blue:0.06 alpha:1.0]
-        : [UIColor colorWithWhite:0.62 alpha:1.0];
-    cap.lineWidth = 5.0;
-    cap.zPosition = [self nextSceneContentZPosition];
-    [_sceneBuildTarget addChild:cap];
-
-    SKShapeNode *highlight = [SKShapeNode shapeNodeWithCircleOfRadius:MAX(8.0, capRadius - 12.0)];
-    highlight.position = center;
-    highlight.fillColor = UIColor.clearColor;
-    highlight.strokeColor = object->out
-        ? [UIColor colorWithRed:0.62 green:0.94 blue:0.55 alpha:0.82]
-        : [UIColor colorWithWhite:1.0 alpha:0.72];
-    highlight.lineWidth = 3.0;
-    highlight.zPosition = [self nextSceneContentZPosition];
-    [_sceneBuildTarget addChild:highlight];
+// Draw in circuit coordinates so canvas, palette and problem previews use the same symbols.
+static void fillShape(UIBezierPath *path, UIColor *fill, UIColor *stroke, CGFloat width) {
+    [fill setFill];
+    [path fill];
+    if (!stroke) return;
+    [stroke setStroke];
+    path.lineWidth = width;
+    path.lineJoinStyle = kCGLineJoinRound;
+    path.lineCapStyle = kCGLineCapRound;
+    [path stroke];
 }
 
-- (void)addSceneColoredLED:(CircuitObject *)object atWorldPoint:(CGPoint)point {
-    UIImage *image;
-    SKTexture *texture;
-    if (object->type == &CircuitProcessLightBlue) {
-        image = self.ledOnBlueImage;
-        texture = self.ledOnBlueTexture;
-    } else if (object->type == &CircuitProcessLightGreen) {
-        image = self.ledOnGreenImage;
-        texture = self.ledOnGreenTexture;
+static UIBezierPath *disc(CGFloat x, CGFloat y, CGFloat r) {
+    return [UIBezierPath bezierPathWithOvalInRect:CGRectMake(x-r, y-r, 2*r, 2*r)];
+}
+
+static void drawLabel(NSString *text, CGPoint center, CGFloat size, CGFloat maxWidth, UIColor *color) {
+    UIFont *font = [UIFont systemFontOfSize:size weight:UIFontWeightMedium];
+    CGFloat width = [text sizeWithAttributes:@{NSFontAttributeName:font}].width;
+    if (width > maxWidth) font = [font fontWithSize:size * maxWidth / width];
+    NSDictionary *attributes = @{NSFontAttributeName:font, NSForegroundColorAttributeName:color};
+    CGSize bounds = [text sizeWithAttributes:attributes];
+    [text drawAtPoint:CGPointMake(center.x - bounds.width / 2, center.y - bounds.height / 2) withAttributes:attributes];
+}
+
+static UIImage *spriteImage(NSString *key) {
+    ImageAtlas *atlas = ImageAtlas.circuitAtlas;
+    return [atlas imageForSprite:[atlas positionForSprite:key]];
+}
+
+static void drawTerminal(BOOL active, BOOL connected) {
+    NSString *key = active ? (connected ? @"activeconnected@2x" : @"active@2x")
+                           : (connected ? @"inactiveconnected@2x" : @"inactive@2x");
+    [spriteImage(key) drawAtPoint:CGPointZero];
+}
+
+static const CGPoint switchOrigin = {-50, -50};
+
+static UIImage *switchArtwork(CircuitProcess *process, BOOL active) {
+    if (process != &CircuitProcessIn && process != &CircuitProcessButton) return nil;
+    return spriteImage(active ? @"switch-on" : @"switch-off");
+}
+
+static void drawComponent(CircuitProcess *process, NSString *name, BOOL active, BOOL preview) {
+    CGSize size = [Viewport sizeForProcess:process];
+    NSString *type = @(process->id);
+    if (MAX(process->numInputs, process->numOutputs) > 2) {
+        UIImage *top = spriteImage(@"gate-top");
+        UIImage *bottom = spriteImage(@"gate-bottom");
+        CGFloat y = size.height - bottom.size.height;
+        [top drawAtPoint:CGPointZero];
+        [spriteImage(@"gate-middle") drawInRect:CGRectMake(0, top.size.height-1, size.width, y-top.size.height+2)];
+        [bottom drawAtPoint:CGPointMake(0, y)];
     } else {
-        image = self.ledOnRedImage;
-        texture = self.ledOnRedTexture;
+        [spriteImage(@"double@2x") drawAtPoint:CGPointZero];
     }
+
+    CGPoint center = CGPointMake(139, 78);
+    NSString *label = name;
+    UIImage *toggle = switchArtwork(process, active);
+    if (toggle) {
+        [toggle drawAtPoint:switchOrigin];
+    } else if ([type hasPrefix:@"light"] || process == &CircuitProcessOut) {
+        [spriteImage(@"led-off") drawAtPoint:CGPointMake(70, -85)];
+        if (active) {
+            UIColor *lit = process == &CircuitProcessLight ? [StyleManager rgb:0xF13754] :
+                process == &CircuitProcessLightBlue ? StyleManager.accent :
+                process == &CircuitProcessLightWhite ? UIColor.whiteColor : [StyleManager rgb:0x00C883];
+            fillShape(disc(228, 73, 34), [lit colorWithAlphaComponent:0.22], nil, 0);
+            fillShape(disc(228, 73, 21), lit, UIColor.darkGrayColor, 3);
+        }
+    } else if (process == &CircuitProcessPushButton) {
+        center = CGPointMake(119, 74);
+        fillShape(disc(119, 74, 62), UIColor.darkGrayColor, UIColor.lightGrayColor, 5);
+        fillShape(disc(119, 74, active ? 46 : 53), active ? UIColor.greenColor : [UIColor colorWithWhite:0.94 alpha:1], UIColor.grayColor, 5);
+    } else if (process == &CircuitProcessMux || process == &CircuitProcessMux4 || process == &CircuitProcessMux8) {
+        label = @"X";
+    } else if (process == &CircuitProcessCounter4) {
+        label = @"C";
+    } else if (process == &CircuitProcess7Seg || process == &CircuitProcess7SegBin) {
+        if (preview) drawLabel(@"0", CGPointMake(size.width/2, size.height/2), 140, 150, UIColor.darkGrayColor);
+    } else {
+        NSString *symbol = nil;
+        if (process == &CircuitProcessAdd4 || process == &CircuitProcessAdd8) symbol = @"plus";
+        else if (process == &CircuitProcessMult4 || process == &CircuitProcessMult8) symbol = @"mult";
+        else if (process == &CircuitProcessClock || process == &CircuitProcessSlowClock) {
+            symbol = @"clkin";
+            if (!label.length) label = process == &CircuitProcessSlowClock ? @"1 Hz" : @"100 Hz";
+        }
+        else if (process == &CircuitProcessD4 || process == &CircuitProcessD8 || process == &CircuitProcessD16) symbol = @"clkin";
+        else if (process == &CircuitProcessHA) symbol = @"fa";
+        else if ([@[@"and", @"or", @"xor", @"not", @"nand", @"nor", @"xnor", @"jk", @"sr", @"ser", @"t", @"d", @"fa"] containsObject:type]) symbol = type;
+        if (symbol) {
+            ImageAtlas *atlas = ImageAtlas.circuitAtlas;
+            SpriteTexturePos texture = [atlas positionForSprite:[NSString stringWithFormat:@"symbol-%@@2x", symbol]];
+            // The half adder shares the full adder artwork without its carry input.
+            if (process == &CircuitProcessHA) texture.theight = [atlas positionForSprite:@"symbol-not@2x"].height;
+            [[atlas imageForSprite:texture] drawAtPoint:CGPointMake(9, 0)];
+        } else if (!label.length) {
+            label = type.uppercaseString;
+        }
+    }
+    if (label.length) {
+        drawLabel(label, center, label.length == 1 ? 68 : 48, process == &CircuitProcessPushButton ? 82 : 144, UIColor.blackColor);
+    }
+
+    if (!preview) return;
+    for (int side = 0; side < 2; side++) {
+        int count = side ? process->numOutputs : process->numInputs;
+        for (int i = 0; i < count; i++) {
+            CGVector offset = side ? offsetForOutlet(process, i) : offsetForInlet(process, i);
+            [spriteImage(@"inactive@2x") drawAtPoint:CGPointMake(offset.dx, offset.dy)];
+        }
+    }
+}
+
++ (UIImage *)componentPreview:(NSString *)type {
+    CircuitProcess *process = [Circuit.processesById[type] pointerValue];
+    if (!process) return nil;
+    static NSCache *images;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ images = [NSCache new]; });
+    UIImage *image = [images objectForKey:type];
+    if (image) return image;
+    CGSize size = [self sizeForProcess:process];
+    CGFloat scale = MIN(1, 320 / size.height);
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(size.width * scale, size.height * scale)];
+    image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        CGContextScaleCTM(context.CGContext, scale, scale);
+        drawComponent(process, @"", [type hasPrefix:@"light"], YES);
+    }];
+    [images setObject:image forKey:type];
+    return image;
+}
+
++ (UIImage *)problemPreview:(NSURL *)directory {
+    static NSCache *images;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        images = [NSCache new];
+        images.countLimit = 24;
+    });
+    UIImage *image = [images objectForKey:directory];
+    if (image) return image;
+    NSData *data = [NSData dataWithContentsOfURL:[directory URLByAppendingPathComponent:@"package.json"]];
+    NSDictionary *package = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+    if (!package) return nil;
+    Circuit *circuit = [[Circuit alloc] initWithPackage:package items:package[@"items"]];
+    __block CGRect bounds = CGRectNull;
+    [circuit enumerateObjectsUsingBlock:^(CircuitObject *object, BOOL *stop) {
+        bounds = CGRectUnion(bounds, (CGRect){CGPointMake(object->pos.x, object->pos.y), sizeOfObject(object)});
+    }];
+    if (CGRectIsEmpty(bounds)) return nil;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(260, 260)];
+    image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [[StyleManager rgb:0xEDF3FB] setFill];
+        UIRectFill(CGRectMake(0, 0, 260, 260));
+        [[StyleManager rgb:0xCDDAEA] setFill];
+        for (int x = 10; x < 260; x += 20) {
+            for (int y = 10; y < 260; y += 20) [disc(x, y, 1) fill];
+        }
+        CGContextRef ctx = context.CGContext;
+        CGFloat scale = MIN(224 / bounds.size.width, 178 / bounds.size.height);
+        CGContextTranslateCTM(ctx, 130, 145);
+        CGContextScaleCTM(ctx, scale, scale);
+        CGContextTranslateCTM(ctx, -CGRectGetMidX(bounds), -CGRectGetMidY(bounds));
+        [circuit enumerateObjectsUsingBlock:^(CircuitObject *object, BOOL *stop) {
+            for (int i = 0; i < object->type->numOutputs; i++) {
+                CGVector a = offsetForOutlet(object->type, i);
+                for (CircuitLink *link = object->outputs[i]; link; link = link->nextSibling) {
+                    CGVector b = offsetForInlet(link->target->type, link->targetIndex);
+                    CGPoint start = CGPointMake(object->pos.x + a.dx + radius, object->pos.y + a.dy + radius);
+                    CGPoint end = CGPointMake(link->target->pos.x + b.dx + radius, link->target->pos.y + b.dy + radius);
+                    CGFloat mid = (start.x + end.x) / 2;
+                    UIBezierPath *wire = [UIBezierPath bezierPath];
+                    [wire moveToPoint:start];
+                    [wire addCurveToPoint:end controlPoint1:CGPointMake(mid, start.y) controlPoint2:CGPointMake(mid, end.y)];
+                    fillShape(wire, UIColor.clearColor, StyleManager.secondaryInk, 8);
+                }
+            }
+        }];
+        [circuit enumerateObjectsUsingBlock:^(CircuitObject *object, BOOL *stop) {
+            CGContextSaveGState(ctx);
+            CGContextTranslateCTM(ctx, object->pos.x, object->pos.y);
+            drawComponent(object->type, [NSString stringWithUTF8String:object->name], NO, YES);
+            CGContextRestoreGState(ctx);
+        }];
+    }];
+    [images setObject:image forKey:directory];
+    return image;
+}
+
+- (void)spriteWithKey:(NSString *)key size:(CGSize)size atPoint:(CGPoint)point drawing:(void (^)(void))draw {
+    SKTexture *texture = self.componentTextures[key];
     if (!texture) {
+        UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+        format.scale = 2;
+        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
+        UIImage *image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) { draw(); }];
         texture = [SKTexture textureWithImage:image];
-        texture.filteringMode = SKTextureFilteringLinear;
-        if (object->type == &CircuitProcessLightBlue) self.ledOnBlueTexture = texture;
-        else if (object->type == &CircuitProcessLightGreen) self.ledOnGreenTexture = texture;
-        else self.ledOnRedTexture = texture;
+        self.componentTextures[key] = texture;
     }
     SKSpriteNode *sprite = [SKSpriteNode spriteNodeWithTexture:texture];
-    sprite.size = CGSizeMake(ledOnGreen.width, ledOnGreen.height);
-    sprite.position = CGPointMake(point.x + ledOnGreen.width * 0.5,
-                                  point.y + ledOnGreen.height * 0.5);
-    sprite.yScale = -1.0;
+    sprite.size = size;
+    sprite.position = CGPointMake(point.x + size.width / 2, point.y + size.height / 2);
+    sprite.yScale = -1;
     sprite.zPosition = [self nextSceneContentZPosition];
     [_sceneBuildTarget addChild:sprite];
 }
 
-- (void)addSceneNameLabel:(CircuitObject *)object {
-    CGPoint pos = CGPointMake(object->pos.x, object->pos.y);
-    if (!object->name[1]) {
-        SpriteTexturePos *letter = letterTable[(unsigned char)object->name[0]];
-        if (letter) {
-            [self addSceneSprite:*letter atWorldPoint:CGPointMake(pos.x + 105.0, pos.y + 43.0)];
-            return;
-        }
-    }
-
-    NSString *text = [NSString stringWithUTF8String:object->name];
-    if (!text.length) return;
-
-    SKLabelNode *label = [SKLabelNode labelNodeWithFontNamed:@"HelveticaNeue-Medium"];
-    label.text = text;
-    label.horizontalAlignmentMode = SKLabelHorizontalAlignmentModeCenter;
-    label.verticalAlignmentMode = SKLabelVerticalAlignmentModeCenter;
-    label.fontColor = UIColor.blackColor;
-    // sceneWorld flips UIKit's downward Y axis; flip text content back.
-    label.yScale = -1.0;
-    label.zPosition = [self nextSceneContentZPosition];
-    if (object->type == &CircuitProcessPushButton) {
-        // The round cap covers the body face, so the label goes on the cap.
-        CGRect capRect = momentaryButtonCapRect(object);
-        label.fontSize = 38.0;
-        label.position = CGPointMake(CGRectGetMidX(capRect), CGRectGetMidY(capRect));
-    } else {
-        label.fontSize = text.length > 1 ? 48.0 : 68.0;
-        // Center in the same box the atlas letter sprites occupy.
-        label.position = CGPointMake(pos.x + 105.0 + letterA.width * 0.5,
-                                     pos.y + 43.0 + letterA.height * 0.5);
-    }
-    [_sceneBuildTarget addChild:label];
+- (void)addTerminalAt:(CGPoint)point high:(BOOL)high connected:(BOOL)connected {
+    NSString *pinKey = high ? (connected ? @"high-full" : @"high") : (connected ? @"low-full" : @"low");
+    [self spriteWithKey:pinKey size:CGSizeMake(29, 30) atPoint:point drawing:^{
+        drawTerminal(high, connected);
+    }];
 }
 
 - (void)addSceneObject:(CircuitObject *)object {
     CGPoint pos = CGPointMake(object->pos.x, object->pos.y);
-    if (expandDrawGate(object)) {
-        [self addSceneSprite:gateBackgroundTop atWorldPoint:pos];
-        CGFloat middleY = pos.y + gateBackgroundTop.height - 1.0;
-        CGFloat middleHeight = vSpacing * 2 * MAX(object->type->numInputs, object->type->numOutputs) + 1.0;
-        SpriteTexturePos middleTexture = gateBackgroundMiddle;
-        middleTexture.height = middleHeight;
-        [self addSceneSprite:middleTexture atWorldPoint:CGPointMake(pos.x, middleY)];
-        [self addSceneSprite:gateBackgroundBottom atWorldPoint:CGPointMake(pos.x, middleY + middleHeight - 1.0)];
-    } else {
-        [self addSceneSprite:gateBackgroundHeight2 atWorldPoint:pos];
-    }
-
-    if (object->type == &CircuitProcessPushButton) {
-        [self addSceneMomentaryButton:object];
-    } else if (object->type == &CircuitProcessIn || object->type == &CircuitProcessButton) {
-        [self addSceneSprite:object->out ? switchOn : switchOff atWorldPoint:CGPointMake(pos.x - 50.0, pos.y - 50.0)];
-    } else if (object->type == &CircuitProcessLight || object->type == &CircuitProcessLightGreen || object->type == &CircuitProcessLightBlue) {
-        CGPoint ledPosition = CGPointMake(pos.x + 70.0, pos.y - 85.0);
-        if (object->in) [self addSceneColoredLED:object atWorldPoint:ledPosition];
-        else [self addSceneSprite:ledOff atWorldPoint:ledPosition];
-    } else if (object->type == &CircuitProcessLightWhite) {
-        [self addSceneSprite:object->in ? ledOnWhite : ledOff atWorldPoint:CGPointMake(pos.x + 70.0, pos.y - 85.0)];
-    } else {
-        [self addSceneSprite:[self textureForProcess:object->type] atWorldPoint:CGPointMake(pos.x + 9.0, pos.y)];
-    }
-
-    if (object->type == &CircuitProcessMux || object->type == &CircuitProcessMux4 || object->type == &CircuitProcessMux8) {
-        [self addSceneSprite:letterX atWorldPoint:CGPointMake(pos.x + 105.0, pos.y + 43.0)];
-    } else if (object->type == &CircuitProcessCounter4) {
-        [self addSceneSprite:letterC atWorldPoint:CGPointMake(pos.x + 105.0, pos.y + 43.0)];
-    } else if (object->name[0]) {
-        [self addSceneNameLabel:object];
-    }
+    CircuitProcess *process = object->type;
+    NSString *name = [NSString stringWithUTF8String:object->name];
+    BOOL active = process->numOutputs == 0 ? object->in != 0 : process->numInputs == 0 && object->out != 0;
+    NSString *key = [NSString stringWithFormat:@"%s:%@:%d", process->id, name, active];
+    // The switch halo extends beyond the gate. Expand only the texture, keeping
+    // the body, terminals and hit targets in their original world coordinates.
+    CGRect bounds = (CGRect){CGPointZero, sizeOfObject(object)};
+    UIImage *toggle = switchArtwork(process, active);
+    if (toggle) bounds = CGRectUnion(bounds, (CGRect){switchOrigin, toggle.size});
+    CGPoint origin = CGPointMake(pos.x + bounds.origin.x, pos.y + bounds.origin.y);
+    [self spriteWithKey:key size:bounds.size atPoint:origin drawing:^{
+        CGContextTranslateCTM(UIGraphicsGetCurrentContext(), -bounds.origin.x, -bounds.origin.y);
+        drawComponent(process, name, active, NO);
+    }];
 
     for (int index = 0; index < object->type->numOutputs; index++) {
         CGVector offset = offsetForOutlet(object->type, index);
         BOOL connected = object->outputs[index] != NULL || (object == _currentEditingLinkSource && index == _currentEditingLinkSourceIndex);
-        SpriteTexturePos texture = (object->out & 1 << index)
-            ? (connected ? gateOutletActiveConnected : gateOutletActive)
-            : (connected ? gateOutletInactiveConnected : gateOutletInactive);
-        [self addSceneSprite:texture atWorldPoint:CGPointMake(pos.x + offset.dx, pos.y + offset.dy)];
+        BOOL high = (object->out & (1u << index)) != 0;
+        [self addTerminalAt:CGPointMake(pos.x + offset.dx, pos.y + offset.dy) high:high connected:connected];
     }
     for (int index = 0; index < object->type->numInputs; index++) {
         CGVector offset = offsetForInlet(object->type, index);
         BOOL connected = object->inputs[index] != NULL || (object == _currentEditingLinkTarget && index == _currentEditingLinkTargetIndex);
-        SpriteTexturePos texture = (object->in & 1 << index)
-            ? (connected ? gateOutletActiveConnected : gateOutletActive)
-            : (connected ? gateOutletInactiveConnected : gateOutletInactive);
-        [self addSceneSprite:texture atWorldPoint:CGPointMake(pos.x + offset.dx, pos.y + offset.dy)];
+        BOOL high = (object->in & (1u << index)) != 0;
+        [self addTerminalAt:CGPointMake(pos.x + offset.dx, pos.y + offset.dy) high:high connected:connected];
+        BOOL attached = object == _currentEditingLinkTarget && index == _currentEditingLinkTargetIndex;
+        if (_currentEditingLinkSource && (!connected || attached)) {
+            SKShapeNode *ring = [SKShapeNode shapeNodeWithCircleOfRadius:radius + 7];
+            ring.position = CGPointMake(pos.x + offset.dx + radius, pos.y + offset.dy + radius);
+            ring.strokeColor = attached ? UIColor.greenColor : UIColor.whiteColor;
+            ring.lineWidth = 5;
+            ring.zPosition = [self nextSceneContentZPosition];
+            [_sceneBuildTarget addChild:ring];
+        }
     }
 
     if (object->type == &CircuitProcess7Seg || object->type == &CircuitProcess7SegBin) {
@@ -777,7 +696,7 @@ static CGRect momentaryButtonCapRect(CircuitObject *object) {
     CGFloat radius = 24.0 + 60.0 * progress;
     SKShapeNode *highlight = [SKShapeNode shapeNodeWithCircleOfRadius:radius];
     highlight.position = CGPointMake(position.x, position.y);
-    highlight.strokeColor = [UIColor colorWithWhite:1.0 alpha:MAX(0.0, 1.0 - progress)];
+    highlight.strokeColor = [UIColor.whiteColor colorWithAlphaComponent:MAX(0.0, 1.0 - progress)];
     highlight.lineWidth = MAX(2.0 / MAX(_zoomScale, 0.001), 4.0);
     highlight.zPosition = [self nextSceneContentZPosition];
     [_sceneBuildTarget addChild:highlight];
@@ -792,6 +711,7 @@ typedef struct {
     char name[4];
     uint32_t connectedOutputs;
     uint32_t connectedInputs;
+    BOOL wiring;
     int32_t editingSourceIndex;
     int32_t editingTargetIndex;
 } SceneObjectState;
@@ -930,6 +850,7 @@ static void nodeStoreState(SKNode *node, const void *state, size_t length) {
         for (int i = 0; i < object->type->numInputs && i < 32; i++) {
             if (object->inputs[i]) state.connectedInputs |= 1u << i;
         }
+        state.wiring = self->_currentEditingLinkSource != NULL;
         state.editingSourceIndex = (object == self->_currentEditingLinkSource) ? self->_currentEditingLinkSourceIndex : -1;
         state.editingTargetIndex = (object == self->_currentEditingLinkTarget) ? self->_currentEditingLinkTargetIndex : -1;
 
@@ -957,7 +878,7 @@ static void nodeStoreState(SKNode *node, const void *state, size_t length) {
         CGSize size = sizeOfObject(object);
         CGRect rect = CGRectInset(CGRectMake(object->pos.x, object->pos.y, size.width, size.height), -12.0, -12.0);
         SKShapeNode *outline = [SKShapeNode shapeNodeWithRect:rect cornerRadius:18.0];
-        outline.strokeColor = UIColor.systemCyanColor;
+        outline.strokeColor = UIColor.whiteColor;
         outline.fillColor = UIColor.clearColor;
         outline.lineWidth = 3.0 / MAX(self.zoomScale, 0.001);
         outline.zPosition = [self nextSceneContentZPosition];
@@ -973,11 +894,12 @@ static void nodeStoreState(SKNode *node, const void *state, size_t length) {
 - (void)attachToScene:(SKScene *)scene backgroundImage:(UIImage *)backgroundImage {
     self.scene = scene;
     [scene removeAllChildren];
-    self.sceneBackground = [SKSpriteNode spriteNodeWithTexture:[SKTexture textureWithImage:backgroundImage]];
+    self.sceneBackground = backgroundImage ? [SKSpriteNode spriteNodeWithTexture:[SKTexture textureWithImage:backgroundImage]]
+                                           : [SKSpriteNode spriteNodeWithColor:StyleManager.paper size:scene.size];
     self.sceneBackground.zPosition = 0;
     [scene addChild:self.sceneBackground];
     self.sceneGrid = [SKShapeNode node];
-    self.sceneGrid.strokeColor = [UIColor colorWithWhite:1.0 alpha:0.12];
+    self.sceneGrid.strokeColor = backgroundImage ? [UIColor colorWithWhite:1 alpha:0.12] : StyleManager.gridLine;
     self.sceneGrid.lineWidth = 1.0;
     self.sceneGrid.zPosition = 1;
     [scene addChild:self.sceneGrid];
@@ -1022,7 +944,7 @@ static void nodeStoreState(SKNode *node, const void *state, size_t length) {
 
     CGFloat scale = _zoomScale ?: 1.0;
     CGFloat factor = round(log2f(scale));
-    CGFloat grid = (60.0 / exp2f(factor)) * scale;
+    CGFloat grid = (2 * vSpacing / exp2f(factor)) * scale;
     CGFloat startX = fmod(_translation.x, grid);
     CGFloat startY = fmod(_translation.y, grid);
     if (startX > 0.0) startX -= grid;

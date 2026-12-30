@@ -14,6 +14,13 @@
 #import "CircuitDocument.h"
 #import "Viewport.h"
 #import "ViewController.h"
+#import "CircuitCollectionViewCell.h"
+#import "CircuitSounds.h"
+@import AVFoundation;
+
+@interface CircuitSounds (Testing)
++ (NSURL *)urlForSound:(CircuitSound)sound;
+@end
 
 @interface EditorTestViewController : ViewController
 @end
@@ -29,6 +36,74 @@
 @end
 
 @implementation MongoIDTest
+
+- (void)testEverySoundHasADistinctPlayableAsset {
+    NSMutableSet<NSURL *> *assets = [NSMutableSet set];
+    for (NSUInteger i = 0; i < CircuitSoundCount; i++) {
+        NSURL *url = [CircuitSounds urlForSound:i];
+        XCTAssertNotNil(url, @"Missing sound %lu", (unsigned long)i);
+        if (!url) continue;
+        [assets addObject:url];
+        NSError *error = nil;
+        AVAudioPlayer *player = [[AVAudioPlayer alloc] initWithContentsOfURL:url error:&error];
+        XCTAssertGreaterThan(player.duration, 0.0, @"%@ %@", url.lastPathComponent, error);
+    }
+    XCTAssertEqual(assets.count, (NSUInteger)CircuitSoundCount);
+}
+
+- (void)testSoundSettingIsReflectedInLibraryMenu {
+    BOOL original = CircuitSounds.enabled;
+    [self addTeardownBlock:^{ CircuitSounds.enabled = original; }];
+    CircuitSounds.enabled = NO;
+    for (NSNumber *enabled in @[@NO, @YES]) {
+        UINavigationController *navigation = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateInitialViewController];
+        UIViewController *library = navigation.topViewController;
+        [library loadViewIfNeeded];
+        UIMenu *menu = library.navigationItem.rightBarButtonItem.menu;
+        UIAction *sound = (UIAction *)[menu.children filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"title == 'Sound Effects'"]].firstObject;
+        XCTAssertNotNil(sound);
+        XCTAssertEqual(sound.state, enabled.boolValue ? UIMenuElementStateOn : UIMenuElementStateOff);
+        UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem primaryAction:sound];
+        [button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+        XCTAssertEqual(CircuitSounds.enabled, !enabled.boolValue);
+    }
+}
+
+- (void)testPlaygroundUsesBlueGridOnlyWhenScreenshotIsMissing {
+    UINavigationController *navigation = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateInitialViewController];
+    UICollectionViewController *library = (UICollectionViewController *)navigation.topViewController;
+    UICollectionView *collection = library.collectionView;
+    Class itemClass = NSClassFromString(@"DocumentListItem");
+    id missing = [itemClass new];
+    [missing setValue:[NSURL fileURLWithPath:@"/missing.circuit"] forKey:@"url"];
+    id saved = [itemClass new];
+    UIImage *screenshot = [UIImage systemImageNamed:@"bolt"];
+    [saved setValue:screenshot forKey:@"image"];
+    [library setValue:[@[missing, saved] mutableCopy] forKey:@"circuits"];
+    [library setValue:@NO forKey:@"displayingProblems"];
+
+    UIImage *grid = [UIImage imageNamed:@"blank"];
+    XCTAssertNotNil(grid);
+    // The first card creates a circuit, so document previews start at index 1.
+    CircuitCollectionViewCell *first = [library collectionView:collection cellForItemAtIndexPath:[NSIndexPath indexPathForItem:1 inSection:0]];
+    CircuitCollectionViewCell *second = [library collectionView:collection cellForItemAtIndexPath:[NSIndexPath indexPathForItem:2 inSection:0]];
+    XCTAssertEqualObjects(first.imageView.image, grid);
+    XCTAssertEqualObjects(second.imageView.image, screenshot);
+}
+
+- (void)testLibraryCardTitleKeepsItsColorWhenPressed {
+    UINavigationController *navigation = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateInitialViewController];
+    UICollectionViewController *library = (UICollectionViewController *)navigation.topViewController;
+    UICollectionView *collection = library.collectionView;
+    for (NSString *identifier in @[@"CircuitListPrototypeCell", @"CircuitCreatePrototypeCell"]) {
+        CircuitCollectionViewCell *cell = [collection dequeueReusableCellWithReuseIdentifier:identifier
+            forIndexPath:[NSIndexPath indexPathForItem:0 inSection:0]];
+        cell.highlighted = YES;
+        UILabel *title = cell.textLabel;
+        XCTAssertNotNil(title);
+        XCTAssertEqualObjects(title.highlightedTextColor ?: title.textColor, title.textColor, @"%@", identifier);
+    }
+}
 
 - (void)testHistoryToolbarDisablesWhenUndoOrRedoIsExhausted {
     CircuitDocument *document = [[CircuitDocument alloc] initWithFileURL:[NSURL fileURLWithPath:@"/tmp/history-toolbar-test.circuit"]];
@@ -418,6 +493,62 @@
 }
 
 // Artifact capture and renderer smoke test, using the editor atlas and SpriteKit renderer.
+- (void)testComponentPreviews {
+    for (NSString *type in Circuit.processesById) {
+        XCTAssertNotNil([Viewport componentPreview:type], @"Missing preview for %@", type);
+    }
+    NSArray *types = @[@"and", @"or", @"xor", @"nand", @"nor", @"xnor", @"not", @"in", @"lightg",
+                       @"fa", @"jk", @"mux"];
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(780, 640)];
+    UIImage *sheet = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [[UIColor colorWithRed:0.96 green:0.97 blue:0.99 alpha:1] setFill];
+        UIRectFill(CGRectMake(0, 0, 780, 640));
+        for (NSUInteger i = 0; i < types.count; i++) {
+            UIImage *image = [Viewport componentPreview:types[i]];
+            CGFloat scale = MIN(212 / image.size.width, 138 / image.size.height);
+            CGFloat w = image.size.width * scale, h = image.size.height * scale;
+            [image drawInRect:CGRectMake((i % 3) * 260 + (260 - w) / 2, (i / 3) * 160 + (160 - h) / 2, w, h)];
+        }
+    }];
+    XCTAttachment *attachment = [XCTAttachment attachmentWithImage:sheet];
+    attachment.name = @"component-previews";
+    attachment.lifetime = XCTAttachmentLifetimeKeepAlways;
+    [self addAttachment:attachment];
+}
+
+// Regenerate the third tutorial illustration with the same renderer as the editor.
+- (void)testCaptureTutorialDisplay {
+    XCTAssertNotNil([UIImage imageNamed:@"tutorial-display.png"]);
+    NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"tutorial-display.circuit"]];
+    CircuitDocument *document = [[CircuitDocument alloc] initWithFileURL:url];
+    document.circuit = [[Circuit alloc] initWithPackage:@{} items:@[]];
+    [document.circuit performWriteBlock:^(CircuitInternal *c) {
+        CircuitProcess *types[] = { &CircuitProcessIn, &CircuitProcessIn, &CircuitProcessIn, &CircuitProcessIn,
+                                    &CircuitProcessBin7Seg, &CircuitProcess7Seg };
+        CGPoint origins[] = { {156, 118}, {156, 382}, {156, 646}, {156, 910}, {902, 343}, {1648, 343} };
+        for (int i = 0; i < 6; i++) {
+            CircuitObject *object = CircuitObjectCreate(c, types[i]);
+            object->id = [MongoID id];
+            object->pos.x = origins[i].x;
+            object->pos.y = origins[i].y;
+        }
+        for (int bit = 0; bit < 4; bit++) {
+            CircuitObject *input = &c->objects[bit];
+            input->name[0] = '0' + (1 << bit);
+            input->name[1] = 0;
+            CircuitLinkCreate(c, input, 0, &c->objects[4], bit);
+            CircuitObjectSetOutput(c, input, (5 >> bit) & 1);
+        }
+        for (int segment = 0; segment < 7; segment++) {
+            CircuitLinkCreate(c, &c->objects[4], segment, &c->objects[5], segment);
+        }
+        CircuitSimulate(c, 8);
+        XCTAssertEqual(c->objects[5].in, 0b1101101);
+    }];
+    [self captureCircuit:document size:CGSizeMake(1056, 594)
+              background:[UIImage imageNamed:@"background.jpg"] name:@"tutorial-display"];
+}
+
 - (void)testCaptureALUThumbnail {
     NSString *path = [[NSBundle.mainBundle pathForResource:@"Problems" ofType:nil]
                      stringByAppendingPathComponent:@"024/package.json"];
@@ -444,24 +575,27 @@
             gate->pos.x = 470; gate->pos.y = 120 + i*240;
         }
     }];
-    SKView *view = [[SKView alloc] initWithFrame:CGRectMake(0, 0, 600, 600)];
+    [self captureCircuit:document size:CGSizeMake(600, 600) background:nil name:@"level-024"];
+}
+
+- (void)captureCircuit:(CircuitDocument *)document size:(CGSize)size background:(UIImage *)background name:(NSString *)name {
+    SKView *view = [[SKView alloc] initWithFrame:(CGRect){CGPointZero, size}];
     SKScene *scene = [SKScene sceneWithSize:view.bounds.size];
     [view presentScene:scene];
-    Viewport *viewport = [[Viewport alloc] initWithAtlas:[ImageAtlas imageAtlasWithName:@"circuit"]];
+    Viewport *viewport = [[Viewport alloc] initWithAtlas:ImageAtlas.circuitAtlas];
     viewport.document = document;
     viewport.translation = CGPointZero;
     viewport.zoomScale = 0.5;
-    [viewport attachToScene:scene backgroundImage:[UIImage imageNamed:@"background.jpg"]];
+    [viewport attachToScene:scene backgroundImage:background];
     [viewport updateSceneForViewSize:view.bounds.size allowContentRebuild:YES];
-    CGImageRef cgImage = [view textureFromNode:scene crop:scene.frame].CGImage;
-    XCTAssertTrue(cgImage != NULL);
-    if (!cgImage) return;
-    UIImage *image = [UIImage imageWithCGImage:cgImage];
-    CGImageRelease(cgImage);
-    XCTAttachment *attachment = [XCTAttachment attachmentWithImage:image];
-    attachment.name = @"level-024";
-    attachment.lifetime = XCTAttachmentLifetimeKeepAlways;
-    [self addAttachment:attachment];
+    CGImageRef frame = [view textureFromNode:scene crop:scene.frame].CGImage;
+    XCTAssertNotEqual(frame, NULL);
+    if (!frame) return;
+    XCTAttachment *snapshot = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:frame]];
+    CGImageRelease(frame);
+    snapshot.name = name;
+    snapshot.lifetime = XCTAttachmentLifetimeKeepAlways;
+    [self addAttachment:snapshot];
 }
 
 @end

@@ -10,7 +10,7 @@
 #import "TestResultItemCell.h"
 #import "CircuitTestResult.h"
 
-@interface TestResultViewController () <UITableViewDataSource, UITableViewDelegate>
+@interface TestResultViewController () <UITableViewDataSource, UITableViewDelegate, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning>
 @property (weak, nonatomic) IBOutlet UITableView *tableView;
 @property (weak, nonatomic) IBOutlet UIImageView *bigTick;
 @property (weak, nonatomic) IBOutlet UIButton *dismissButton;
@@ -19,6 +19,41 @@
 @end
 
 @implementation TestResultViewController
+
+- (void)awakeFromNib {
+    [super awakeFromNib];
+    self.transitioningDelegate = self;
+}
+
+// Customize only the entrance so UIKit keeps the form sheet's interactive dismissal.
+- (id<UIViewControllerAnimatedTransitioning>)animationControllerForPresentedController:(UIViewController *)presented
+                                                                presentingController:(UIViewController *)presenting
+                                                                    sourceController:(UIViewController *)source {
+    return self;
+}
+
+- (NSTimeInterval)transitionDuration:(id<UIViewControllerContextTransitioning>)context {
+    return UIAccessibilityIsReduceMotionEnabled() ? 0.18 : 0.32;
+}
+
+- (void)animateTransition:(id<UIViewControllerContextTransitioning>)context {
+    UIView *sheet = [context viewForKey:UITransitionContextToViewKey];
+    sheet.frame = [context finalFrameForViewController:self];
+    [context.containerView addSubview:sheet];
+    [sheet layoutIfNeeded];
+
+    sheet.alpha = 0;
+    if (!UIAccessibilityIsReduceMotionEnabled()) {
+        sheet.transform = CGAffineTransformScale(CGAffineTransformMakeTranslation(0, 18), 0.96, 0.96);
+    }
+    [UIView animateWithDuration:[self transitionDuration:context] delay:0
+                        options:UIViewAnimationOptionCurveEaseOut animations:^{
+        sheet.alpha = 1;
+        sheet.transform = CGAffineTransformIdentity;
+    } completion:^(BOOL finished) {
+        [context completeTransition:!context.transitionWasCancelled];
+    }];
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];

@@ -1,12 +1,9 @@
-@class ImageAtlas;
 @class CircuitDocument;
 @class ToolbeltItem;
 @class Viewport;
 @protocol ViewControllerTutorialProtocol;
 #import <UIKit/UIKit.h>
 @interface ViewController : UIViewController <UIGestureRecognizerDelegate>
-
-+ (ImageAtlas *) atlas;
 
 @property (nonatomic) Viewport *viewport;
 @property (nonatomic) CircuitDocument *document;
@@ -26,8 +23,9 @@
 
 - (void) update;
 
-- (void) startCreatingObjectFromItem: (ToolbeltItem *) item;
+- (void)addItem:(ToolbeltItem *)item;
 
+- (void)placeItem:(ToolbeltItem *)item atPoint:(CGPoint)point;
 - (UIImage *) snapshot;
 
 @end
@@ -36,6 +34,7 @@
 
 
 @protocol ViewControllerTutorialProtocol <NSObject>
+- (CGRect)visibleCanvasRect;
 
 - (void) viewControllerTutorial:(ViewController *)viewController didChange:(id)sender;
 - (void) viewControllerTutorial:(ViewController *)viewController didTapBackground:(id)sender;

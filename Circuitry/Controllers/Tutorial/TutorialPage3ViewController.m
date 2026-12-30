@@ -7,8 +7,10 @@
 //
 
 #import "TutorialPage3ViewController.h"
+#import "TutorialViewController.h"
 
 @interface TutorialPage3ViewController ()
+@property (weak, nonatomic) IBOutlet UIImageView *illustration;
 @property (weak, nonatomic) IBOutlet UILabel *descriptionText;
 
 @end
@@ -17,11 +19,13 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    _descriptionText.layer.shadowColor   = [[UIColor blackColor] CGColor];
-    _descriptionText.layer.shadowOffset  = CGSizeMake(0.0, 1.0);
-    _descriptionText.layer.shadowRadius  = 2.0;
-    _descriptionText.layer.shadowOpacity = 1.0;
-    _descriptionText.layer.masksToBounds = NO;
+    self.illustration.isAccessibilityElement = YES;
+    self.illustration.accessibilityLabel = @"The 1 and 4 switches are on, lighting up the number 5 on a seven-segment display.";
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    LayoutTutorialPage(self.view, self.illustration, self.descriptionText);
 }
 
 @end

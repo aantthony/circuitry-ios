@@ -47,4 +47,4 @@ Apache-licensed code or ordinary content.
 
 Truthful references such as "based on the Circuitry source code" are welcome
 when they do not imply endorsement. For permission to use the official branding
-beyond the uses described here, contact `hi@af.id.au`.
+beyond the uses described here, contact `feedback@circuitry.io`.
