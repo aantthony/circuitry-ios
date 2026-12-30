@@ -510,7 +510,6 @@ static void drawComponent(CircuitProcess *process, NSString *name, BOOL active, 
                 process == &CircuitProcessLightWhite ? white : [StyleManager rgb:0x00C883];
             fillShape(disc(224, 78, 40), active ? [lit colorWithAlphaComponent:0.22] : StyleManager.paper, nil, 0);
             fillShape(disc(224, 78, 29), active ? lit : [StyleManager rgb:0xDFE7F0], active ? ink : gray, 5);
-            if (active) fillShape(disc(215, 68, 7), white, nil, 0);
         }
     } else if (process == &CircuitProcessPushButton) {
         fillShape(disc(119, 74, 64), white, StyleManager.accent, 5);
@@ -561,6 +560,30 @@ static void drawComponent(CircuitProcess *process, NSString *name, BOOL active, 
         drawComponent(process, @"", [type hasPrefix:@"light"], YES);
     }];
     [images setObject:image forKey:type];
+    return image;
+}
+
++ (UIImage *)emptyCircuitPreview {
+    static UIImage *image;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        CGFloat side = 188;
+        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side)];
+        image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+            [StyleManager.paper setFill];
+            UIRectFill(CGRectMake(0, 0, side, side));
+            UIBezierPath *lines = [UIBezierPath bezierPath];
+            for (CGFloat offset = 14; offset < side; offset += 16) {
+                [lines moveToPoint:CGPointMake(offset, 0)];
+                [lines addLineToPoint:CGPointMake(offset, side)];
+                [lines moveToPoint:CGPointMake(0, offset)];
+                [lines addLineToPoint:CGPointMake(side, offset)];
+            }
+            [StyleManager.gridLine setStroke];
+            lines.lineWidth = 0.5;
+            [lines stroke];
+        }];
+    });
     return image;
 }
 
@@ -905,7 +928,7 @@ static void nodeStoreState(SKNode *node, const void *state, size_t length) {
     self.sceneBackground.zPosition = 0;
     [scene addChild:self.sceneBackground];
     self.sceneGrid = [SKShapeNode node];
-    self.sceneGrid.strokeColor = [StyleManager rgb:0xDBE4EF];
+    self.sceneGrid.strokeColor = StyleManager.gridLine;
     self.sceneGrid.lineWidth = 1.0;
     self.sceneGrid.zPosition = 1;
     [scene addChild:self.sceneGrid];

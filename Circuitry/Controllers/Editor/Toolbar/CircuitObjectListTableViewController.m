@@ -14,7 +14,8 @@
 #import "ProblemSet.h"
 #import "ProblemSetProblemInfo.h"
 
-@interface CircuitObjectListTableViewController () <UISearchBarDelegate, UITableViewDragDelegate>
+@interface CircuitObjectListTableViewController () <UISearchBarDelegate, UITableViewDragDelegate, UIGestureRecognizerDelegate>
+@property (nonatomic) ToolbeltItem *dragItem;
 @property (weak, nonatomic) IBOutlet UISearchBar *searchBar;
 @property (nonatomic) CircuitDocument *document;
 
@@ -30,6 +31,12 @@
     [super viewDidLoad];
     self.tableView.dragDelegate = self;
     self.tableView.dragInteractionEnabled = YES;
+    // A quick pull toward the canvas should work before UIKit's drag lift delay.
+    UIPanGestureRecognizer *placement = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragComponent:)];
+    placement.maximumNumberOfTouches = 1;
+    placement.delegate = self;
+    [self.tableView addGestureRecognizer:placement];
+    [self.tableView.panGestureRecognizer requireGestureRecognizerToFail:placement];
     self.tableView.backgroundColor = [UIColor whiteColor];
     self.tableView.separatorInset = UIEdgeInsetsMake(0, 16, 0, 16);
     self.tableView.separatorColor = [StyleManager rgb:0xE0E7EF];
@@ -49,6 +56,21 @@
     hint.text = @"Tap to add or drag to place";
     [header addSubview:hint];
     self.tableView.tableHeaderView = header;
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
+    NSIndexPath *path = [self.tableView indexPathForRowAtPoint:[touch locationInView:self.tableView]];
+    self.dragItem = path ? self.items[path.row] : nil;
+    return self.dragItem.isAvailable;
+}
+
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gesture {
+    CGPoint velocity = [(UIPanGestureRecognizer *)gesture velocityInView:self.tableView];
+    return velocity.x > fabs(velocity.y);
+}
+
+- (void)dragComponent:(UIPanGestureRecognizer *)pan {
+    [self.delegate tableViewController:self dragItem:self.dragItem withPan:pan];
 }
 
 - (NSArray<UIDragItem *> *)tableView:(UITableView *)tableView itemsForBeginningDragSession:(id<UIDragSession>)session atIndexPath:(NSIndexPath *)indexPath {

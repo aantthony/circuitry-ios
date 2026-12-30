@@ -34,15 +34,10 @@ static int pageCount = 3;
     self.pageControl.pageIndicatorTintColor = [StyleManager rgb:0xBECDE1];
     self.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 
-    CGFloat width = self.view.bounds.size.width;
-    CGFloat height = self.view.bounds.size.height;
-    _scrollView.contentSize = CGSizeMake(pageCount * width, height);
-    
     for(int i = 0; i < pageCount; i++) {
         UIViewController *v1 = [self viewControllerAtIndex:i storyboard:self.storyboard];
         [self addChildViewController:v1];
         v1.view.backgroundColor = [UIColor clearColor];
-        v1.view.frame = CGRectMake(i * width, 0, width, height);
         [_scrollView addSubview:v1.view];
         [v1 didMoveToParentViewController:self];
     }
@@ -51,58 +46,45 @@ static int pageCount = 3;
 }
 
 - (void)updateButtonTitle {
-    CGFloat width = self.view.bounds.size.width;
-    if (width <= 0) return;
-    CGFloat position = MIN(pageCount - 1, MAX(0, self.scrollView.contentOffset.x / width));
-    NSString *title = round(position) == pageCount - 1 ? @"Get Started" : @"Next";
+    NSString *title = self.pageControl.currentPage == pageCount - 1 ? @"Get Started" : @"Next";
     if (![self.button.currentTitle isEqualToString:title]) {
         [self.button setTitle:title forState:UIControlStateNormal];
     }
 }
 
 - (IBAction)changePageControl:(id)sender {
-    [UIView animateWithDuration:0.4 animations:^{
-        CGFloat x = self.pageControl.currentPage * self.view.bounds.size.width;
-        self.scrollView.contentOffset = CGPointMake(x, 0);
-    }];
+    [self updateButtonTitle];
+    CGFloat x = self.pageControl.currentPage * self.scrollView.bounds.size.width;
+    [self.scrollView setContentOffset:CGPointMake(x, 0) animated:YES];
 }
 
-- (void) configureSubviewLayouts {
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
     CGFloat width = self.view.bounds.size.width;
     CGFloat height = self.view.bounds.size.height;
     self.shade.frame = self.view.bounds;
-    
-    _scrollView.frame = CGRectMake(0, 0, width, height);
-    _scrollView.contentSize = CGSizeMake(pageCount * width, height);
-    
-    for(int i = 0; i < pageCount; i++) {
-        UIView *v = self.childViewControllers[i].view;
-        v.frame = CGRectMake(i * width, 0, width, MAX(0, height - 120 - self.view.safeAreaInsets.bottom));
+
+    // Changing the button title can trigger layout in the middle of a swipe.
+    // Only realign the pages when the viewport width actually changes.
+    BOOL widthChanged = self.scrollView.contentSize.width != pageCount * width;
+    NSInteger page = self.pageControl.currentPage;
+    self.scrollView.frame = self.view.bounds;
+    self.scrollView.contentSize = CGSizeMake(pageCount * width, height);
+    CGFloat pageHeight = MAX(0, height - 120 - self.view.safeAreaInsets.bottom);
+    for (NSInteger i = 0; i < pageCount; i++) {
+        self.childViewControllers[i].view.frame = CGRectMake(i * width, 0, width, pageHeight);
     }
-    
-    CGFloat x = _pageControl.currentPage * self.view.bounds.size.width;
-    _scrollView.contentOffset = CGPointMake(x, 0);
+    if (widthChanged) {
+        self.scrollView.contentOffset = CGPointMake(page * width, 0);
+    }
 }
 
-- (void) scrollViewDidEndScrollingAnimation:(UIScrollView *)scrollView {
-    _pageControl.currentPage = _scrollView.contentOffset.x / self.view.bounds.size.width;
-}
-
-- (void) scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
-    _pageControl.currentPage = _scrollView.contentOffset.x / self.view.bounds.size.width;
-}
-
-- (void) scrollViewDidScroll:(UIScrollView *)scrollView {
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+    CGFloat width = scrollView.bounds.size.width;
+    if (width <= 0 || (!scrollView.dragging && !scrollView.decelerating)) return;
+    NSInteger page = lround(scrollView.contentOffset.x / width);
+    self.pageControl.currentPage = MAX(0, MIN(pageCount - 1, page));
     [self updateButtonTitle];
-}
-
-- (void) viewWillLayoutSubviews {
-    [super viewWillLayoutSubviews];
-    [self configureSubviewLayouts];
-}
-- (void) viewDidLayoutSubviews {
-    [super viewDidLayoutSubviews];
-    [self configureSubviewLayouts];
 }
 
 - (UIStatusBarStyle) preferredStatusBarStyle {

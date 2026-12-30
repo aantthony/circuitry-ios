@@ -538,11 +538,7 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                                 <action selector="didChangeCircuitsProblemsSegment:" destination="bMV-Gg-1ab" eventType="valueChanged" id="9Bo-r7-HsS"/>
                             </connections>
                         </segmentedControl>
-                        <barButtonItem key="rightBarButtonItem" image="dots" id="FaR-5p-vf3">
-                            <connections>
-                                <action selector="optionsPanel:" destination="bMV-Gg-1ab" id="y79-IH-oy8"/>
-                            </connections>
-                        </barButtonItem>
+                        <barButtonItem key="rightBarButtonItem" image="dots" id="FaR-5p-vf3"/>
                     </navigationItem>
                     <connections>
                         <outlet property="createButton" destination="vXF-Ph-Sji" id="g0o-mm-xOa"/>

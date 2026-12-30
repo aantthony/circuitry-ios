@@ -14,6 +14,7 @@
 + (UIColor *)secondaryInk { return [self rgb:0x53677E]; }
 + (UIColor *)accent { return [self rgb:0x245CD9]; }
 + (UIColor *)paper { return [self rgb:0xF5F8FC]; }
++ (UIColor *)gridLine { return [self rgb:0xDBE4EF]; }
 + (UIColor *)signal { return [self rgb:0x008560]; }
 
 + (instancetype) shared {

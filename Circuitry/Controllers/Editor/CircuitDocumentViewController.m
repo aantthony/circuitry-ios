@@ -22,8 +22,9 @@
 #import "ObjectUnlockedViewController.h"
 #import "ProblemSet.h"
 
-@interface CircuitDocumentViewController () <UIDropInteractionDelegate, CircuitObjectListTableViewControllerDelegate, ProblemInfoViewControllerDelegate, ViewControllerTutorialProtocol, UITextFieldDelegate, ObjectUnlockedViewControllerDelegate, TestResultViewControllerDelegate>
+@interface CircuitDocumentViewController () <UIAdaptivePresentationControllerDelegate, UIDropInteractionDelegate, CircuitObjectListTableViewControllerDelegate, ProblemInfoViewControllerDelegate, ViewControllerTutorialProtocol, UITextFieldDelegate, ObjectUnlockedViewControllerDelegate, TestResultViewControllerDelegate>
 @property (nonatomic, weak) CircuitObjectListTableViewController *objectListViewController;
+@property (nonatomic) UIImageView *componentDragPreview;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *objectListLeft;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *problemInfoBottom;
 @property (nonatomic, weak) ProblemInfoViewController *problemInfoViewController;
@@ -41,6 +42,7 @@
 @property (nonatomic) UIView *titleView;
 @property (nonatomic) BOOL isTutorial;
 @property (nonatomic) CircuitTestResult *testResult;
+@property (nonatomic) BOOL didShowCompletion;
 @property (nonatomic) CircuitDocument *nextDocument;
 @property (nonatomic) UITapGestureRecognizer *tapToDismissKeyboard;
 @property (nonatomic) NSMutableArray *showingUnlockedToolbeltItems;
@@ -165,6 +167,7 @@
     _problemInfoViewController.document = document;
     
     _document = document;
+    self.didShowCompletion = NO;
     self.title = document.circuit.title;
     
     self.isTutorial = document.isProblem && document.problemInfo.problemIndex == 0;
@@ -681,24 +684,11 @@ static CGPoint hvrDragHereRight = {88,428};
         [self showAlertWithTitle:@"No Test" message:@"Unspecified."];
         return;
     }
-    __block CircuitTestResult *failure = nil;
-    __block CircuitTestResult *firstTest = nil;
-    [_document.circuit.tests enumerateObjectsUsingBlock:^(CircuitTest *test, NSUInteger idx, BOOL *stop) {
-        CircuitTestResult *testResult = [test runAndSimulate:self.document.circuit];
-        firstTest = testResult;
-        if (!testResult.passed) {
-            failure = testResult;
-            *stop = YES;
-        }
-    }];
-    
-    self.testResult = firstTest;
-    
-    [self performSegueWithIdentifier:@"ShowTestResult" sender:self];
-    
-    if (!failure) {
-        sender.enabled = NO;
+    for (CircuitTest *test in self.document.circuit.tests) {
+        self.testResult = [test runAndSimulate:self.document.circuit];
+        if (!self.testResult.passed) break;
     }
+    [self performSegueWithIdentifier:@"ShowTestResult" sender:self];
 }
 
 - (void) promptAppStoreReview {
@@ -764,10 +754,24 @@ static CGPoint hvrDragHereRight = {88,428};
     }];
 }
 
-- (void) testResultViewController:(TestResultViewController *)viewController didFinish:(id)sender {
-    [viewController dismissViewControllerAnimated:YES completion:nil];
-    if (self.testResult.passed) {
+- (void)finishTestResult:(TestResultViewController *)controller {
+    if (controller.testResult.passed && !self.didShowCompletion) {
+        self.didShowCompletion = YES;
         [self didWin];
+    }
+}
+
+- (void)testResultViewController:(TestResultViewController *)viewController didFinish:(id)sender {
+    [viewController dismissViewControllerAnimated:YES completion:^{
+        [self finishTestResult:viewController];
+    }];
+}
+
+// UIKit calls this only for a completed interactive dismissal, not a cancelled swipe.
+- (void)presentationControllerDidDismiss:(UIPresentationController *)presentationController {
+    UIViewController *controller = presentationController.presentedViewController;
+    if ([controller isKindOfClass:TestResultViewController.class]) {
+        [self finishTestResult:(TestResultViewController *)controller];
     }
 }
 
@@ -807,6 +811,30 @@ static CGPoint hvrDragHereRight = {88,428};
 
 - (void) tableViewController:(CircuitObjectListTableViewController *)tableViewController didStartCreatingObject:(ToolbeltItem *)item {
     [self.editorViewController addItem:item];
+}
+
+- (void)tableViewController:(CircuitObjectListTableViewController *)controller dragItem:(ToolbeltItem *)item withPan:(UIPanGestureRecognizer *)pan {
+    UIView *canvas = self.editorViewController.view;
+    CGPoint point = [pan locationInView:canvas];
+    UIView *target = [self.view hitTest:[pan locationInView:self.view] withEvent:nil];
+    BOOL canPlace = [target isDescendantOfView:canvas] && item.isAvailable && !self.document.circuitEditInProgress;
+    if (pan.state == UIGestureRecognizerStateBegan) {
+        UIImage *image = [Viewport componentPreview:item.type];
+        CGFloat scale = image ? self.editorViewController.viewport.zoomScale : 1;
+        self.componentDragPreview = [[UIImageView alloc] initWithImage:image ?: item.image];
+        self.componentDragPreview.transform = CGAffineTransformMakeScale(scale, scale);
+        [self.view addSubview:self.componentDragPreview];
+    }
+    if (pan.state == UIGestureRecognizerStateBegan || pan.state == UIGestureRecognizerStateChanged) {
+        self.componentDragPreview.center = [pan locationInView:self.view];
+        self.componentDragPreview.alpha = canPlace ? 0.9 : 0.45;
+        return;
+    }
+    [self.componentDragPreview removeFromSuperview];
+    self.componentDragPreview = nil;
+    if (pan.state == UIGestureRecognizerStateEnded && canPlace) {
+        [self.editorViewController placeItem:item atPoint:point];
+    }
 }
 
 - (CGRect)visibleCanvasRect {
@@ -878,6 +906,7 @@ static CGPoint hvrDragHereRight = {88,428};
         TestResultViewController *vc = (TestResultViewController *)d;
         vc.delegate = self;
         vc.testResult = self.testResult;
+        vc.presentationController.delegate = self;
     }
 }
 

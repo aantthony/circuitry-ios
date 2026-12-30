@@ -400,25 +400,22 @@ static CGFloat LibraryMargin(CGFloat width) {
     [controller dismissViewControllerAnimated:YES completion:nil];
 }
 
-- (IBAction)optionsPanel:(UIBarButtonItem *)sender {
-        
-    UIAlertController *actionSheet = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"About Circuitry" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self performSegueWithIdentifier:@"ShowTutorialAgain" sender:action];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Send Feedback" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self showSendFeedback];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Source Code on GitHub" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self showSourceCode];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Legal & Attributions" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self performSegueWithIdentifier:@"ShowBoringInfo" sender:action];
-    }]];
-    [actionSheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    actionSheet.popoverPresentationController.barButtonItem = sender;
-    [self presentViewController:actionSheet animated:YES completion:nil];
-    
+- (UIMenu *)optionsMenu {
+    __weak typeof(self) weakSelf = self;
+    return [UIMenu menuWithChildren:@[
+        [UIAction actionWithTitle:@"About Circuitry" image:[UIImage systemImageNamed:@"info.circle"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf performSegueWithIdentifier:@"ShowTutorialAgain" sender:action];
+        }],
+        [UIAction actionWithTitle:@"Send Feedback" image:[UIImage systemImageNamed:@"envelope"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf showSendFeedback];
+        }],
+        [UIAction actionWithTitle:@"Source Code on GitHub" image:[UIImage systemImageNamed:@"chevron.left.forwardslash.chevron.right"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf showSourceCode];
+        }],
+        [UIAction actionWithTitle:@"Legal & Attributions" image:[UIImage systemImageNamed:@"doc.text"] identifier:nil handler:^(UIAction *action) {
+            [weakSelf performSegueWithIdentifier:@"ShowBoringInfo" sender:action];
+        }]
+    ]];
 }
 
 #pragma mark -
@@ -445,7 +442,7 @@ static CGFloat LibraryMargin(CGFloat width) {
             cell.textLabel.text = @"Untitled";
         }
         [cell configureProblemNumber:0 completed:NO enabled:YES];
-        cell.imageView.image = item.image ?: [UIImage imageNamed:@"blank"];
+        cell.imageView.image = item.image ?: [Viewport emptyCircuitPreview];
         return cell;
     } else {
         CircuitCollectionViewCell *cell = [self.collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitListPrototypeCell" forIndexPath:indexPath];
@@ -474,6 +471,8 @@ static CGFloat LibraryMargin(CGFloat width) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.transitioningDelegate = self;
+    self.navigationItem.rightBarButtonItem.menu = [self optionsMenu];
+    self.navigationItem.rightBarButtonItem.accessibilityLabel = @"More options";
     self.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
     self.collectionView.backgroundColor = StyleManager.paper;
     [self.collectionView registerClass:CircuitLibraryHeader.class

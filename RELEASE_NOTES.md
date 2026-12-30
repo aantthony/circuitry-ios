@@ -1,3 +1,10 @@
+# Version 2.2 (build 306) TestFlight release notes
+
+- Drag a component straight from the sidebar to the canvas without holding first. Swipe vertically to scroll the list.
+- Swipe away Check Answer results and keep working. Passing answers still count toward progress.
+- The About menu closes when the introduction opens. Swiping between pages now works in landscape on iPad.
+- Empty circuit previews match the light editor grid, and lit LEDs have a solid color without the white highlight.
+
 # Version 2.2 (build 305) TestFlight release notes
 
 - Explore a lighter canvas with color-coded logic symbols, labeled ports, and matching previews in the component list and problem library.

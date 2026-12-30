@@ -19,5 +19,6 @@
 @protocol CircuitObjectListTableViewControllerDelegate <NSObject>
 
 - (void) tableViewController:(CircuitObjectListTableViewController *) tableViewController didStartCreatingObject:(ToolbeltItem *)item;
+- (void)tableViewController:(CircuitObjectListTableViewController *)controller dragItem:(ToolbeltItem *)item withPan:(UIPanGestureRecognizer *)pan;
 
 @end

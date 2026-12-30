@@ -34,6 +34,7 @@
 - (CircuitNote *)findNoteResizeHandleAtPosition:(CGPoint)position;
 - (CGRect) resizeHandleRectForNote:(CircuitNote *)note;
 + (UIImage *)componentPreview:(NSString *)type;
++ (UIImage *)emptyCircuitPreview;
 + (UIImage *)problemPreview:(NSURL *)directory;
 + (CGSize)sizeForProcess:(CircuitProcess *)process;
 - (CGRect) rectForObject:(CircuitObject *) object inView:(UIView *)view;
