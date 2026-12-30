@@ -442,14 +442,14 @@ static CGFloat LibraryMargin(CGFloat width) {
             cell.textLabel.text = @"Untitled";
         }
         [cell configureProblemNumber:0 completed:NO enabled:YES];
-        cell.imageView.image = item.image ?: [Viewport emptyCircuitPreview];
+        cell.imageView.image = item.image ?: [UIImage imageNamed:@"blank"];
         return cell;
     } else {
         CircuitCollectionViewCell *cell = [self.collectionView dequeueReusableCellWithReuseIdentifier:@"CircuitListPrototypeCell" forIndexPath:indexPath];
         
         ProblemSetProblemInfo *item = [_problemSet.problems objectAtIndex:indexPath.row];
         cell.textLabel.text = item.title;
-        cell.imageView.image = [Viewport problemPreview:item.documentURL] ?: [UIImage imageNamed:item.imageName];
+        cell.imageView.image = [UIImage imageNamed:item.imageName] ?: [Viewport problemPreview:item.documentURL];
         [cell configureProblemNumber:indexPath.item + 1 completed:item.isCompleted enabled:item.isAccessible];
         return cell;
     }

@@ -6,6 +6,8 @@
 //  Copyright (c) 2014 Circuitry. All rights reserved.
 //
 
+void LayoutTutorialPage(UIView *page, UIView *illustration, UILabel *caption);
+
 @protocol TutorialViewControllerDelegate;
 
 @interface TutorialViewController : UIViewController

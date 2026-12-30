@@ -71,7 +71,7 @@
 		9235853C1AF602DF004DCD0F /* Viewport.m in Sources */ = {isa = PBXBuildFile; fileRef = 923585181AF602DF004DCD0F /* Viewport.m */; };
 		923585721AF60311004DCD0F /* Problems in Resources */ = {isa = PBXBuildFile; fileRef = 923585711AF60311004DCD0F /* Problems */; };
 		923585751AF65BB2004DCD0F /* NavigationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 923585741AF65BB2004DCD0F /* NavigationViewController.m */; };
-		9263433E1B1DDBFF00F74E25 /* adderexample.png in Resources */ = {isa = PBXBuildFile; fileRef = 9263433D1B1DDBFF00F74E25 /* adderexample.png */; };
+		9263433E1B1DDBFF00F74E25 /* tutorial-display.png in Resources */ = {isa = PBXBuildFile; fileRef = 9263433D1B1DDBFF00F74E25 /* tutorial-display.png */; };
 		926343401B1DDC9500F74E25 /* ipad-white-vertical-level-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 9263433F1B1DDC9500F74E25 /* ipad-white-vertical-level-2.png */; };
 		929512653007A349009C6E3B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 929512643007A349009C6E3B /* PrivacyInfo.xcprivacy */; };
 		92AA6323189E73A000A135F3 /* MongoIDTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 92AA6322189E73A000A135F3 /* MongoIDTest.m */; };
@@ -275,7 +275,7 @@
 		923585711AF60311004DCD0F /* Problems */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Problems; sourceTree = "<group>"; };
 		923585731AF65BB2004DCD0F /* NavigationViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NavigationViewController.h; sourceTree = "<group>"; };
 		923585741AF65BB2004DCD0F /* NavigationViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NavigationViewController.m; sourceTree = "<group>"; };
-		9263433D1B1DDBFF00F74E25 /* adderexample.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = adderexample.png; sourceTree = "<group>"; };
+		9263433D1B1DDBFF00F74E25 /* tutorial-display.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tutorial-display.png; sourceTree = "<group>"; };
 		9263433F1B1DDC9500F74E25 /* ipad-white-vertical-level-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ipad-white-vertical-level-2.png"; sourceTree = "<group>"; };
 		929512643007A349009C6E3B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		92AA6322189E73A000A135F3 /* MongoIDTest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MongoIDTest.m; sourceTree = "<group>"; };
@@ -581,7 +581,7 @@
 				9263433F1B1DDC9500F74E25 /* ipad-white-vertical-level-2.png */,
 				923584C01AF602C3004DCD0F /* tutorial-bg-2@2x.jpg */,
 				923584C11AF602C3004DCD0F /* tutorial-bg-3@2x.jpg */,
-				9263433D1B1DDBFF00F74E25 /* adderexample.png */,
+				9263433D1B1DDBFF00F74E25 /* tutorial-display.png */,
 				923584C21AF602C3004DCD0F /* tutorial-logo@2x.png */,
 			);
 			path = Images;
@@ -768,7 +768,7 @@
 				92020C0B189A578200B6D8F5 /* circuit.image-atlas in Resources */,
 				923584D01AF602C3004DCD0F /* tutorial-bg-3@2x.jpg in Resources */,
 				923584CF1AF602C3004DCD0F /* tutorial-bg-2@2x.jpg in Resources */,
-				9263433E1B1DDBFF00F74E25 /* adderexample.png in Resources */,
+				9263433E1B1DDBFF00F74E25 /* tutorial-display.png in Resources */,
 				923584C31AF602C3004DCD0F /* blank.json in Resources */,
 				929512653007A349009C6E3B /* PrivacyInfo.xcprivacy in Resources */,
 				923584CE1AF602C3004DCD0F /* tutorial-bg-1@2x.jpg in Resources */,
@@ -1026,7 +1026,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 307;
+				CURRENT_PROJECT_VERSION = 308;
 				DEVELOPMENT_TEAM = 5X6237AEMK;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Circuitry/Circuitry-Prefix.pch";
@@ -1052,7 +1052,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 307;
+				CURRENT_PROJECT_VERSION = 308;
 				DEVELOPMENT_TEAM = 5X6237AEMK;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
@@ -1174,7 +1174,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 307;
+				CURRENT_PROJECT_VERSION = 308;
 				DEVELOPMENT_TEAM = 5X6237AEMK;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;

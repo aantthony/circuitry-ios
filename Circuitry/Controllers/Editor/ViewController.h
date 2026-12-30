@@ -1,12 +1,9 @@
-@class ImageAtlas;
 @class CircuitDocument;
 @class ToolbeltItem;
 @class Viewport;
 @protocol ViewControllerTutorialProtocol;
 #import <UIKit/UIKit.h>
 @interface ViewController : UIViewController <UIGestureRecognizerDelegate>
-
-+ (ImageAtlas *) atlas;
 
 @property (nonatomic) Viewport *viewport;
 @property (nonatomic) CircuitDocument *document;

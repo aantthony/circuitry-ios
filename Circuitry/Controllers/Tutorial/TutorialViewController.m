@@ -7,13 +7,34 @@
 //
 
 #import "TutorialViewController.h"
+#import "TutorialPage2ViewController.h"
 #import "StyleManager.h"
+
+void LayoutTutorialPage(UIView *page, UIView *illustration, UILabel *caption) {
+    illustration.layer.cornerRadius = 22;
+    illustration.layer.cornerCurve = kCACornerCurveContinuous;
+    illustration.clipsToBounds = YES;
+    CGRect bounds = page.safeAreaLayoutGuide.layoutFrame;
+    CGFloat width = bounds.size.width, height = bounds.size.height;
+    CGFloat fontSize = height < 600 ? 20 : 24;
+    caption.font = [UIFont fontWithName:@"Avenir-Book" size:fontSize] ?: [UIFont systemFontOfSize:fontSize];
+    CGFloat textWidth = MAX(1, MIN(width - 48, 520));
+    CGFloat textHeight = ceil([caption sizeThatFits:CGSizeMake(textWidth, CGFLOAT_MAX)].height);
+    CGFloat gap = height < 600 ? 20 : 40;
+    CGFloat aspect = 16.0 / 9.0;
+    CGFloat w = MAX(1, MIN(MIN(width - 64, 900), (height - textHeight - gap - 36) * aspect));
+    CGFloat h = w / aspect;
+    CGFloat top = CGRectGetMidY(bounds) - (h + gap + textHeight) / 2;
+    illustration.frame = CGRectMake(CGRectGetMidX(bounds) - w / 2, top, w, h);
+    caption.frame = CGRectMake(CGRectGetMidX(bounds) - textWidth / 2, top + h + gap, textWidth, textHeight);
+}
 
 @interface TutorialViewController () <UIScrollViewDelegate>
 @property (weak, nonatomic) IBOutlet UIButton *button;
 @property (weak, nonatomic) IBOutlet UIScrollView *scrollView;
 @property (weak, nonatomic) IBOutlet UIPageControl *pageControl;
 @property (nonatomic) CAGradientLayer *shade;
+@property (nonatomic, weak) TutorialPage2ViewController *wiringPage;
 @end
 
 @implementation TutorialViewController
@@ -36,6 +57,7 @@ static int pageCount = 3;
 
     for(int i = 0; i < pageCount; i++) {
         UIViewController *v1 = [self viewControllerAtIndex:i storyboard:self.storyboard];
+        if ([v1 isKindOfClass:TutorialPage2ViewController.class]) self.wiringPage = (TutorialPage2ViewController *)v1;
         [self addChildViewController:v1];
         v1.view.backgroundColor = [UIColor clearColor];
         [_scrollView addSubview:v1.view];
@@ -81,7 +103,9 @@ static int pageCount = 3;
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
     CGFloat width = scrollView.bounds.size.width;
-    if (width <= 0 || (!scrollView.dragging && !scrollView.decelerating)) return;
+    if (width <= 0) return;
+    self.wiringPage.demoVisible = fabs(scrollView.contentOffset.x / width - 1) < 0.99;
+    if (!scrollView.dragging && !scrollView.decelerating) return;
     NSInteger page = lround(scrollView.contentOffset.x / width);
     self.pageControl.currentPage = MAX(0, MIN(pageCount - 1, page));
     [self updateButtonTitle];

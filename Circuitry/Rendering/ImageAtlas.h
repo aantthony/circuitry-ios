@@ -13,6 +13,7 @@ typedef struct {
 
 @property(nonatomic, readonly) UIImage *image;
 
++ (ImageAtlas *)circuitAtlas;
 + (ImageAtlas *) imageAtlasWithName:(NSString *) name;
 - (id) initWithName:(NSString *) name;
 - (SpriteTexturePos) positionForSprite:(NSString *) name;

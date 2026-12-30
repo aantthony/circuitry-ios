@@ -7,7 +7,7 @@
 //
 
 #import "TutorialPage3ViewController.h"
-#import "Viewport.h"
+#import "TutorialViewController.h"
 
 @interface TutorialPage3ViewController ()
 @property (weak, nonatomic) IBOutlet UIImageView *illustration;
@@ -19,7 +19,13 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    NSURL *example = [NSBundle.mainBundle URLForResource:@"015" withExtension:nil subdirectory:@"Problems"];
-    self.illustration.image = [Viewport problemPreview:example];
+    self.illustration.isAccessibilityElement = YES;
+    self.illustration.accessibilityLabel = @"The 1 and 4 switches are on, lighting up the number 5 on a seven-segment display.";
 }
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    LayoutTutorialPage(self.view, self.illustration, self.descriptionText);
+}
+
 @end

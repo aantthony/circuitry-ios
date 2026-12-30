@@ -2,7 +2,6 @@
 #import <SpriteKit/SpriteKit.h>
 
 #import "Viewport.h"
-#import "StyleManager.h"
 #import "CircuitDocument.h"
 #import "DragGateGestureRecognizer.h"
 #import "CreateGatePanGestureRecognizer.h"
@@ -151,8 +150,7 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 
     UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:snapshotSize];
     return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-        [StyleManager.paper setFill];
-        UIRectFill((CGRect){ CGPointZero, snapshotSize });
+        [[UIImage imageNamed:@"background.jpg"] drawInRect:(CGRect){CGPointZero, snapshotSize}];
     }];
 }
 
@@ -171,20 +169,6 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 -(void)appWillTerminate:(NSNotification*)note {
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIApplicationWillResignActiveNotification object:nil];
 }
-+ (ImageAtlas *) atlas {
-    static dispatch_once_t onceToken = 0;
-    static ImageAtlas *atlas;
-    
-    dispatch_once(&onceToken, ^{
-        atlas = [ImageAtlas imageAtlasWithName:@"circuit"];
-    });
-    
-    return atlas;
-}
-- (ImageAtlas *) atlas {
-    return ViewController.atlas;
-}
-
 - (IBAction)group:(id)sender {
     
 }
@@ -206,7 +190,7 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
     canvasView.viewController = self;
     canvasView.contentMode = UIViewContentModeRedraw;
 
-    _viewport = [[Viewport alloc] initWithAtlas:self.atlas];
+    _viewport = [[Viewport alloc] initWithAtlas:ImageAtlas.circuitAtlas];
 
     NSInteger maximumFramesPerSecond = UIScreen.mainScreen.maximumFramesPerSecond;
     canvasView.preferredFramesPerSecond = maximumFramesPerSecond;
@@ -215,7 +199,7 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
     self.circuitScene = [[CircuitScene alloc] initWithSize:canvasView.bounds.size];
     self.circuitScene.scaleMode = SKSceneScaleModeResizeFill;
     self.circuitScene.viewController = self;
-    [_viewport attachToScene:self.circuitScene backgroundImage:nil];
+    [_viewport attachToScene:self.circuitScene backgroundImage:[UIImage imageNamed:@"background.jpg"]];
     
     [self installSelectionControls];
     [self configureHistoryControls];

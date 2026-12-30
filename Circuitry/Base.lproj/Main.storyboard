@@ -706,42 +706,18 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         <rect key="frame" x="0.0" y="0.0" width="768" height="1024"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cMc-ch-mPw">
-                                <rect key="frame" x="0.0" y="616" width="768" height="358"/>
-                                <subviews>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Drag a wire from an output to an input. Connect the gates to solve each problem." textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="LqF-H5-SNk">
-                                        <rect key="frame" x="134" y="130" width="499" height="99"/>
-                                        <constraints>
-                                            <constraint firstAttribute="width" constant="499" id="quk-CT-QBI"/>
-                                        </constraints>
-                                        <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
-                                        <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
-                                </subviews>
-                                <constraints>
-                                    <constraint firstAttribute="centerX" secondItem="LqF-H5-SNk" secondAttribute="centerX" id="TJg-pW-SVr"/>
-                                    <constraint firstAttribute="centerY" secondItem="LqF-H5-SNk" secondAttribute="centerY" id="n1x-bG-cBf"/>
-                                </constraints>
-                            </view>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ipad-white-vertical-level-2.png" translatesAutoresizingMaskIntoConstraints="NO" id="mzK-eN-2zw">
-                                <rect key="frame" x="158" y="45" width="453" height="538"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="453" id="GOJ-U5-Jr3"/>
-                                    <constraint firstAttribute="height" constant="538" id="qw5-qz-K5f"/>
-                                </constraints>
-                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" fixedFrame="YES" text="Drag a wire from an output to an input. Connect the gates to solve each problem." textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="LqF-H5-SNk">
+                                <rect key="frame" x="134" y="680" width="500" height="99"/>
+                                <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
+                                <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
-                        <color key="backgroundColor" red="0.59474611282348633" green="0.48714275069322927" blue="0.41777814864485741" alpha="1" colorSpace="calibratedRGB"/>
-                        <constraints>
-                            <constraint firstAttribute="trailing" secondItem="cMc-ch-mPw" secondAttribute="trailing" id="0Od-xA-x7F"/>
-                            <constraint firstItem="mzK-eN-2zw" firstAttribute="top" secondItem="PGG-BL-aDQ" secondAttribute="bottom" constant="45" id="3kp-ZF-3c8"/>
-                            <constraint firstItem="rcS-cb-0qB" firstAttribute="top" secondItem="cMc-ch-mPw" secondAttribute="bottom" constant="50" id="56K-Ja-Org"/>
-                            <constraint firstItem="cMc-ch-mPw" firstAttribute="leading" secondItem="Vff-66-ktq" secondAttribute="leading" id="7iv-iw-Ie9"/>
-                            <constraint firstAttribute="centerX" secondItem="mzK-eN-2zw" secondAttribute="centerX" id="q3t-KD-obs"/>
-                            <constraint firstItem="cMc-ch-mPw" firstAttribute="top" secondItem="mzK-eN-2zw" secondAttribute="bottom" constant="33" id="vUB-w2-Kgx"/>
-                        </constraints>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
                     </view>
+                    <connections>
+                        <outlet property="descriptionLabel" destination="LqF-H5-SNk" id="g4h-Fx-G12"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Moy-52-UG6" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
@@ -759,41 +735,18 @@ The linking wires in Circuitry allow these signals to be passed on from the outp
                         <rect key="frame" x="0.0" y="0.0" width="1024" height="768"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="adderexample.png" translatesAutoresizingMaskIntoConstraints="NO" id="eoz-vI-Ld4">
-                                <rect key="frame" x="71" y="45" width="882" height="432"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="453" id="nSc-C8-Ucb"/>
-                                </constraints>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" fixedFrame="YES" image="tutorial-display.png" translatesAutoresizingMaskIntoConstraints="NO" id="eoz-vI-Ld4">
+                                <rect key="frame" x="62" y="45" width="900" height="506"/>
                             </imageView>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="g5c-E0-yAK" userLabel="DescView">
-                                <rect key="frame" x="0.0" y="501" width="1024" height="168"/>
-                                <subviews>
-                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" textAlignment="center" lineBreakMode="clip" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" preferredMaxLayoutWidth="500" translatesAutoresizingMaskIntoConstraints="NO" id="Zx9-i6-yMt" userLabel="Description">
-                                        <rect key="frame" x="152" y="2" width="721" height="164"/>
-                                        <string key="text">Solve problems to unlock new components. In Playground, use them to build and test your own circuits.</string>
-                                        <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
-                                        <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
-                                </subviews>
-                                <constraints>
-                                    <constraint firstAttribute="trailing" secondItem="Zx9-i6-yMt" secondAttribute="trailing" constant="36" id="1jW-UH-5Zv"/>
-                                    <constraint firstAttribute="centerY" secondItem="Zx9-i6-yMt" secondAttribute="centerY" id="C45-uS-8u3"/>
-                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="168" id="DxF-os-7fa"/>
-                                    <constraint firstItem="Zx9-i6-yMt" firstAttribute="leading" secondItem="g5c-E0-yAK" secondAttribute="leading" constant="36" id="MSK-JY-hFQ"/>
-                                    <constraint firstAttribute="centerX" secondItem="Zx9-i6-yMt" secondAttribute="centerX" id="pyC-kT-OTz"/>
-                                </constraints>
-                            </view>
+                            <label opaque="NO" userInteractionEnabled="NO" fixedFrame="YES" textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="Zx9-i6-yMt" userLabel="Description">
+                                <rect key="frame" x="252" y="591" width="520" height="99"/>
+                                <string key="text">Solve problems to unlock new components. In Playground, use them to build and test your own circuits.</string>
+                                <fontDescription key="fontDescription" name="Avenir-Book" family="Avenir" pointSize="24"/>
+                                <color key="textColor" red="0.098" green="0.18" blue="0.28" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
-                        <color key="backgroundColor" red="0.55326310582550797" green="0.53577800666664499" blue="0.57594609260559082" alpha="1" colorSpace="calibratedRGB"/>
-                        <constraints>
-                            <constraint firstAttribute="centerX" secondItem="eoz-vI-Ld4" secondAttribute="centerX" id="JaC-cd-Q4Z"/>
-                            <constraint firstItem="6Kr-rB-iSk" firstAttribute="top" secondItem="g5c-E0-yAK" secondAttribute="bottom" constant="12" id="T03-k2-8re"/>
-                            <constraint firstItem="g5c-E0-yAK" firstAttribute="top" secondItem="eoz-vI-Ld4" secondAttribute="bottom" constant="24" id="UAt-zw-okV"/>
-                            <constraint firstItem="eoz-vI-Ld4" firstAttribute="top" secondItem="1ej-VG-PRl" secondAttribute="bottom" constant="45" id="XJg-t5-HHp"/>
-                            <constraint firstItem="g5c-E0-yAK" firstAttribute="leading" secondItem="XMt-Ix-xBI" secondAttribute="leading" id="nf6-Tg-vaU"/>
-                            <constraint firstAttribute="trailing" secondItem="g5c-E0-yAK" secondAttribute="trailing" id="xsT-yN-LDW"/>
-                        </constraints>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
                     </view>
                     <simulatedOrientationMetrics key="simulatedOrientationMetrics" orientation="landscapeRight"/>
                     <connections>
@@ -1039,10 +992,9 @@ This logic diagram describes the rule:
         <image name="ProblemTick" width="40" height="40"/>
         <image name="TestResultMatch" width="29" height="23"/>
         <image name="UpArrow" width="32" height="19"/>
-        <image name="adderexample.png" width="882" height="1310"/>
+        <image name="tutorial-display.png" width="2112" height="1188"/>
         <image name="continue-arrow" width="53" height="18"/>
         <image name="dots" width="22" height="6"/>
-        <image name="ipad-white-vertical-level-2.png" width="882" height="1310"/>
         <image name="large-plus" width="54" height="54"/>
         <image name="or" width="90" height="50"/>
         <image name="probleminfoshad" width="1" height="1"/>

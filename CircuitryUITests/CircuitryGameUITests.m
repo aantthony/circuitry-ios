@@ -532,12 +532,24 @@
 
 - (void)testTutorialAndLibraryNavigation
 {
+    UIDeviceOrientation originalOrientation = XCUIDevice.sharedDevice.orientation;
+    [self addTeardownBlock:^{
+        XCUIDevice.sharedDevice.orientation = originalOrientation;
+    }];
+    XCUIDevice.sharedDevice.orientation = UIDeviceOrientationPortrait;
     self.continueAfterFailure = NO;
     XCUIApplication *app = [[XCUIApplication alloc] init];
     app.launchArguments = @[@"-openedBefore", @"NO", @"-CompletedProblemPaths", @"()", @"-AllProblemsUnlocked", @"NO"];
     [app launch];
     XCTAssertTrue([app.buttons[@"Next"] waitForExistenceWithTimeout:10]);
     [app.buttons[@"Next"] tap];
+    XCUIElement *play = app.buttons[@"Play demonstration"];
+    XCUIElement *pause = app.buttons[@"Pause demonstration"];
+    if (play.exists) [play tap]; // Reduce Motion starts with the finished circuit.
+    [pause tap];
+    XCTAssertTrue(play.hittable);
+    [play tap];
+    XCTAssertTrue(pause.hittable);
     [app.buttons[@"Next"] tap];
     [app.buttons[@"Get Started"] tap];
     XCTAssertTrue([app.staticTexts[@"0 of 22 solved"] waitForExistenceWithTimeout:10]);

@@ -16,6 +16,7 @@
 - (void) didDetachEditingLink;
 - (void) didAttachLink:(CircuitLink *)link;
 - (void) didBeginCreatingLink:(CircuitObject *)object outletIndex:(int)outletIndex;
+- (CGPoint)moveEditingLinkToward:(CircuitObject *)target inletIndex:(int)index progress:(CGFloat)progress;
 
 - (void)translateBy:(CGVector)translation;
 
@@ -34,12 +35,12 @@
 - (CircuitNote *)findNoteResizeHandleAtPosition:(CGPoint)position;
 - (CGRect) resizeHandleRectForNote:(CircuitNote *)note;
 + (UIImage *)componentPreview:(NSString *)type;
-+ (UIImage *)emptyCircuitPreview;
 + (UIImage *)problemPreview:(NSURL *)directory;
 + (CGSize)sizeForProcess:(CircuitProcess *)process;
 - (CGRect) rectForObject:(CircuitObject *) object inView:(UIView *)view;
 - (CGRect) rectForNote:(CircuitNote *)note inView:(UIView *)view;
 
+- (CGPoint)screenPointForWorldPoint:(CGPoint)point;
 - (CGPoint)unproject:(CGPoint)screenPosition;
 
 @property (nonatomic) CircuitDocument *document;

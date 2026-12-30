@@ -16,6 +16,17 @@
 
 @end
 @implementation ImageAtlas
++ (ImageAtlas *)circuitAtlas {
+    static dispatch_once_t onceToken = 0;
+    static ImageAtlas *atlas;
+
+    dispatch_once(&onceToken, ^{
+        atlas = [ImageAtlas imageAtlasWithName:@"circuit"];
+    });
+
+    return atlas;
+}
+
 + (ImageAtlas *) imageAtlasWithName:(NSString *) name {
     return [[ImageAtlas alloc] initWithName:name];
 }

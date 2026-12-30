@@ -1,3 +1,10 @@
+# Version 2.2 (build 308) TestFlight release notes
+
+- Restored the classic blue grid, silver gates and wires in the editor, along with matching problem thumbnails and a blue grid for Playground files without previews.
+- Watch a circuit being wired in the introduction. Pause and resume the demonstration, then see a larger example of a working display.
+- Fixed the clipped glow around active switches.
+- Check Answer results now fade into view with a gentle lift. With Reduce Motion on, the sheet uses a simple fade.
+
 # Version 2.2 (build 307) TestFlight release notes
 
 - Playground filenames and the Create Circuit label stay visible when tapped.
