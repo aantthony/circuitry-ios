@@ -3,6 +3,7 @@
 
 #import "Viewport.h"
 #import "CircuitDocument.h"
+#import "CircuitSounds.h"
 #import "DragGateGestureRecognizer.h"
 #import "CreateGatePanGestureRecognizer.h"
 #import "CreateLinkGestureRecognizer.h"
@@ -63,6 +64,7 @@ static NSString * const tutorialFlagId = @"53c3cdc945f5603003000888";
 @property (nonatomic, strong) CircuitNote *beginDragNote;
 @property (nonatomic, strong) CircuitNote *beginResizeNote;
 @property (nonatomic, assign) CircuitObject *holdDownGestureObject;
+@property (nonatomic) BOOL wireStillAtOriginalInput;
 
 - (void)sceneDidUpdateAtTime:(NSTimeInterval)currentTime;
 
@@ -727,6 +729,7 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
     if (!process && ![item.type isEqualToString:@"note"]) return;
     CGPoint worldCenter = [self.viewport unproject:point];
     [self.document beginCircuitEdit:@"Add Component"];
+    [CircuitSounds play:CircuitSoundPlace];
     if ([item.type isEqualToString:@"note"]) {
         CircuitNote *note = [[CircuitNote alloc] initWithDictionary:@{
             @"text": @"Untitled note, hold to edit text",
@@ -1043,15 +1046,21 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
     }
     [self unpause];
 }
+
+- (void)setButton:(CircuitObject *)object pressed:(BOOL)pressed {
+    if ((object->out != 0) == pressed) return;
+    [_document.circuit performWriteBlock:^(CircuitInternal *internal) {
+        CircuitObjectSetOutput(internal, object, pressed);
+    }];
+    [CircuitSounds play:pressed ? CircuitSoundSwitchOn : CircuitSoundSwitchOff];
+}
+
 - (IBAction)handleHoldDownGesture:(UILongPressGestureRecognizer *)sender {
     
     CircuitObject *object = _holdDownGestureObject;
     if (!object) return;
     if (sender.state == UIGestureRecognizerStateBegan) {
-        [_document.circuit performWriteBlock:^(CircuitInternal *internal) {
-            if (object->out != 0) return;
-            CircuitObjectSetOutput(internal, object, 1);
-        }];
+        [self setButton:object pressed:YES];
         
         [self updateChangeCount:UIDocumentChangeDone];
         [self unpause];
@@ -1059,9 +1068,7 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
                sender.state == UIGestureRecognizerStateCancelled ||
                sender.state == UIGestureRecognizerStateFailed) {
         _holdDownGestureObject = NULL;
-        [_document.circuit performWriteBlock:^(CircuitInternal *internal) {
-            CircuitObjectSetOutput(internal, object, 0);
-        }];
+        [self setButton:object pressed:NO];
         
         [self updateChangeCount:UIDocumentChangeDone];
         [self unpause];
@@ -1107,9 +1114,7 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
     }
     if (sender.state == UIGestureRecognizerStateBegan && object && object == _holdDownGestureObject) {
         _holdDownGestureObject = NULL;
-        [_document.circuit performWriteBlock:^(CircuitInternal *internal) {
-            CircuitObjectSetOutput(internal, object, 0);
-        }];
+        [self setButton:object pressed:NO];
     }
     if (sender.state == UIGestureRecognizerStateEnded) {
         if (_beginLongPressGestureObject && !self.document.isProblem) {
@@ -1165,9 +1170,18 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
 
 - (IBAction)handleCreateLinkGesture:(UILongPressGestureRecognizer *)sender {
     Circuit *_circuit = _document.circuit;
-    if (sender.state == UIGestureRecognizerStateBegan) [self.document beginCircuitEdit:@"Edit Wire"];
+    if (sender.state == UIGestureRecognizerStateBegan) {
+        [self.document beginCircuitEdit:@"Edit Wire"];
+        self.wireStillAtOriginalInput = _viewport.currentEditingLink != NULL;
+        if (_viewport.currentEditingLinkSource && !self.wireStillAtOriginalInput) {
+            [CircuitSounds play:CircuitSoundWireOpen];
+        }
+    }
     if (sender.state == UIGestureRecognizerStateEnded || sender.state == UIGestureRecognizerStateCancelled || sender.state == UIGestureRecognizerStateFailed) {
-        // If there is no active gate in creation, then just cancel.
+        if (_viewport.currentEditingLinkSource && !self.wireStillAtOriginalInput) {
+            BOOL connected = sender.state == UIGestureRecognizerStateEnded && _viewport.currentEditingLink;
+            [CircuitSounds play:connected ? CircuitSoundWireComplete : CircuitSoundWireAbandon];
+        }
         _viewport.currentEditingLinkSource = NULL;
         _viewport.currentEditingLinkTarget = NULL;
         _viewport.currentEditingLink = NULL;
@@ -1229,6 +1243,8 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
                     viewport.currentEditingLink = newLink;
                 }];
                 [_viewport didAttachLink:_viewport.currentEditingLink];
+                self.wireStillAtOriginalInput = NO;
+                [CircuitSounds play:CircuitSoundWireHover];
             }
         }
         
@@ -1241,6 +1257,8 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
                 viewport.currentEditingLink = NULL;
             }];
             [_viewport didDetachEditingLink];
+            [CircuitSounds play:self.wireStillAtOriginalInput ? CircuitSoundWireDisconnect : CircuitSoundWireLeave];
+            self.wireStillAtOriginalInput = NO;
             _viewport.currentEditingLinkTarget = NULL;
         }
     }
@@ -1323,27 +1341,20 @@ static BOOL animateGateToLockedPosition(CircuitObject *object, float x, float y)
         if (isButton || isInput) {
             // Toggle a switch:
             hit = YES;
-            [_document.circuit performWriteBlock:^(CircuitInternal *internal) {
-                CircuitObjectSetOutput(internal, object, !object->out);
-            }];
+            [self setButton:object pressed:!object->out];
             [self updateChangeCount:UIDocumentChangeDone];
         } else {
             if (object->type == [_document.circuit getProcessById:@"pbtn"]
                 && [_viewport isPosition:position onMomentaryButtonCap:object]) {
                 hit = YES;
-                [_document.circuit performWriteBlock:^(CircuitInternal *internal) {
-                    if (object->out != 0) return;
-                    CircuitObjectSetOutput(internal, object, 1);
-                }];
+                [self setButton:object pressed:YES];
                 Circuit *pressedCircuit = self.document.circuit;
                 NSString *pressedID = [MongoID stringWithId:object->id];
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                     if (self.document.circuit != pressedCircuit) return;
                     CircuitObject *pressedObject = [pressedCircuit findObjectById:pressedID];
                     if (!pressedObject) return;
-                    [pressedCircuit performWriteBlock:^(CircuitInternal *internal) {
-                        CircuitObjectSetOutput(internal, pressedObject, 0);
-                    }];
+                    [self setButton:pressedObject pressed:NO];
                     [self updateChangeCount:UIDocumentChangeDone];
                     [self unpause];
                 });

@@ -11,6 +11,7 @@
 		9204C374182E2F5C006A008D /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9204C373182E2F5C006A008D /* Foundation.framework */; };
 		9204C376182E2F5C006A008D /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9204C375182E2F5C006A008D /* CoreGraphics.framework */; };
 		9204C378182E2F5C006A008D /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9204C377182E2F5C006A008D /* UIKit.framework */; };
+		7BA3D0AB2ED6A70100B67107 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BA3D0AB2ED6A70100B67106 /* AVFoundation.framework */; };
 		9204C382182E2F5C006A008D /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9204C380182E2F5C006A008D /* InfoPlist.strings */; };
 		9204C384182E2F5C006A008D /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 9204C383182E2F5C006A008D /* main.m */; };
 		9204C388182E2F5C006A008D /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 9204C387182E2F5C006A008D /* AppDelegate.m */; };
@@ -59,6 +60,7 @@
 		923584D11AF602C3004DCD0F /* tutorial-logo@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 923584C21AF602C3004DCD0F /* tutorial-logo@2x.png */; };
 		9235851B1AF602DF004DCD0F /* CircuitManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 923584D81AF602DE004DCD0F /* CircuitManager.m */; };
 		9235851C1AF602DF004DCD0F /* StyleManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 923584DA1AF602DE004DCD0F /* StyleManager.m */; };
+		7BA3D0AB2ED6A70100B67103 /* CircuitSounds.m in Sources */ = {isa = PBXBuildFile; fileRef = 7BA3D0AB2ED6A70100B67102 /* CircuitSounds.m */; };
 		9235851D1AF602DF004DCD0F /* Circuit.m in Sources */ = {isa = PBXBuildFile; fileRef = 923584DD1AF602DE004DCD0F /* Circuit.m */; };
 		9235851E1AF602DF004DCD0F /* CircuitTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 923584DF1AF602DE004DCD0F /* CircuitTest.m */; };
 		9235851F1AF602DF004DCD0F /* CircuitTestResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 923584E11AF602DE004DCD0F /* CircuitTestResult.m */; };
@@ -70,6 +72,7 @@
 		9235852F1AF602DF004DCD0F /* TransitionFromDocumentListToDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 923585001AF602DF004DCD0F /* TransitionFromDocumentListToDocument.m */; };
 		9235853C1AF602DF004DCD0F /* Viewport.m in Sources */ = {isa = PBXBuildFile; fileRef = 923585181AF602DF004DCD0F /* Viewport.m */; };
 		923585721AF60311004DCD0F /* Problems in Resources */ = {isa = PBXBuildFile; fileRef = 923585711AF60311004DCD0F /* Problems */; };
+		7BA3D0AB2ED6A70100B67105 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = 7BA3D0AB2ED6A70100B67104 /* Sounds */; };
 		923585751AF65BB2004DCD0F /* NavigationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 923585741AF65BB2004DCD0F /* NavigationViewController.m */; };
 		9263433E1B1DDBFF00F74E25 /* tutorial-display.png in Resources */ = {isa = PBXBuildFile; fileRef = 9263433D1B1DDBFF00F74E25 /* tutorial-display.png */; };
 		926343401B1DDC9500F74E25 /* ipad-white-vertical-level-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 9263433F1B1DDC9500F74E25 /* ipad-white-vertical-level-2.png */; };
@@ -168,6 +171,7 @@
 		9204C373182E2F5C006A008D /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		9204C375182E2F5C006A008D /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		9204C377182E2F5C006A008D /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		7BA3D0AB2ED6A70100B67106 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		9204C37F182E2F5C006A008D /* Circuitry-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Circuitry-Info.plist"; sourceTree = "<group>"; };
 		9204C381182E2F5C006A008D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		9204C383182E2F5C006A008D /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
@@ -251,7 +255,9 @@
 		923584D71AF602DE004DCD0F /* CircuitManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CircuitManager.h; sourceTree = "<group>"; };
 		923584D81AF602DE004DCD0F /* CircuitManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CircuitManager.m; sourceTree = "<group>"; };
 		923584D91AF602DE004DCD0F /* StyleManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = StyleManager.h; sourceTree = "<group>"; };
+		7BA3D0AB2ED6A70100B67101 /* CircuitSounds.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CircuitSounds.h; sourceTree = "<group>"; };
 		923584DA1AF602DE004DCD0F /* StyleManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = StyleManager.m; sourceTree = "<group>"; };
+		7BA3D0AB2ED6A70100B67102 /* CircuitSounds.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CircuitSounds.m; sourceTree = "<group>"; };
 		923584DC1AF602DE004DCD0F /* Circuit.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Circuit.h; sourceTree = "<group>"; };
 		923584DD1AF602DE004DCD0F /* Circuit.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Circuit.m; sourceTree = "<group>"; };
 		923584DE1AF602DE004DCD0F /* CircuitTest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CircuitTest.h; sourceTree = "<group>"; };
@@ -273,6 +279,7 @@
 		923585171AF602DF004DCD0F /* Viewport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Viewport.h; sourceTree = "<group>"; };
 		923585181AF602DF004DCD0F /* Viewport.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Viewport.m; sourceTree = "<group>"; };
 		923585711AF60311004DCD0F /* Problems */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Problems; sourceTree = "<group>"; };
+		7BA3D0AB2ED6A70100B67104 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Sounds; sourceTree = "<group>"; };
 		923585731AF65BB2004DCD0F /* NavigationViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NavigationViewController.h; sourceTree = "<group>"; };
 		923585741AF65BB2004DCD0F /* NavigationViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NavigationViewController.m; sourceTree = "<group>"; };
 		9263433D1B1DDBFF00F74E25 /* tutorial-display.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tutorial-display.png; sourceTree = "<group>"; };
@@ -290,6 +297,7 @@
 			files = (
 				9204C376182E2F5C006A008D /* CoreGraphics.framework in Frameworks */,
 				9204C378182E2F5C006A008D /* UIKit.framework in Frameworks */,
+				7BA3D0AB2ED6A70100B67107 /* AVFoundation.framework in Frameworks */,
 				9204C374182E2F5C006A008D /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -344,6 +352,7 @@
 				9204C373182E2F5C006A008D /* Foundation.framework */,
 				9204C375182E2F5C006A008D /* CoreGraphics.framework */,
 				9204C377182E2F5C006A008D /* UIKit.framework */,
+				7BA3D0AB2ED6A70100B67106 /* AVFoundation.framework */,
 				9204C39A182E2F5C006A008D /* XCTest.framework */,
 			);
 			name = Frameworks;
@@ -363,6 +372,7 @@
 				923584DB1AF602DE004DCD0F /* Models */,
 				923584EA1AF602DF004DCD0F /* Rendering */,
 				923584FE1AF602DF004DCD0F /* Segues */,
+				7BA3D0AB2ED6A70100B67104 /* Sounds */,
 				923585011AF602DF004DCD0F /* Views */,
 				92DE44AD187C153F00014CB9 /* circuit.image-atlas */,
 				9204C386182E2F5C006A008D /* AppDelegate.h */,
@@ -593,7 +603,9 @@
 				923584D71AF602DE004DCD0F /* CircuitManager.h */,
 				923584D81AF602DE004DCD0F /* CircuitManager.m */,
 				923584D91AF602DE004DCD0F /* StyleManager.h */,
+				7BA3D0AB2ED6A70100B67101 /* CircuitSounds.h */,
 				923584DA1AF602DE004DCD0F /* StyleManager.m */,
+				7BA3D0AB2ED6A70100B67102 /* CircuitSounds.m */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
@@ -763,6 +775,7 @@
 				923584CB1AF602C3004DCD0F /* background.jpg in Resources */,
 				923584CD1AF602C3004DCD0F /* or-gate@2x.png in Resources */,
 				923585721AF60311004DCD0F /* Problems in Resources */,
+				7BA3D0AB2ED6A70100B67105 /* Sounds in Resources */,
 				923584D11AF602C3004DCD0F /* tutorial-logo@2x.png in Resources */,
 				92CF45A322473E3F00B51791 /* LaunchScreen.storyboard in Resources */,
 				92020C0B189A578200B6D8F5 /* circuit.image-atlas in Resources */,
@@ -831,6 +844,7 @@
 				923585221AF602DF004DCD0F /* ProblemSetProblemInfo.m in Sources */,
 				923584641AF60267004DCD0F /* UIAlertView+MKBlockAdditions.m in Sources */,
 				9235851C1AF602DF004DCD0F /* StyleManager.m in Sources */,
+				7BA3D0AB2ED6A70100B67103 /* CircuitSounds.m in Sources */,
 				923584A61AF602B1004DCD0F /* BoringInfoViewController.m in Sources */,
 				923584C91AF602C3004DCD0F /* LongPressObjectGesture.m in Sources */,
 				923585231AF602DF004DCD0F /* ToolbeltItem.m in Sources */,
@@ -1026,7 +1040,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 308;
+				CURRENT_PROJECT_VERSION = 309;
 				DEVELOPMENT_TEAM = 5X6237AEMK;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Circuitry/Circuitry-Prefix.pch";
@@ -1052,7 +1066,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 308;
+				CURRENT_PROJECT_VERSION = 309;
 				DEVELOPMENT_TEAM = 5X6237AEMK;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
@@ -1174,7 +1188,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 308;
+				CURRENT_PROJECT_VERSION = 309;
 				DEVELOPMENT_TEAM = 5X6237AEMK;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;

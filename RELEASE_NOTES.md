@@ -1,3 +1,9 @@
+# Version 2.2 (build 309) TestFlight release notes
+
+- Added soft sounds when placing components, pressing switches and checking answers.
+- Listen for a light snap when a wire connects and a quieter cue as you move over or away from an input.
+- Sounds preload at launch. You can turn them off in the library’s More options menu under Sound Effects.
+
 # Version 2.2 (build 308) TestFlight release notes
 
 - Restored the classic blue grid, silver gates and wires in the editor, along with matching problem thumbnails and a blue grid for Playground files without previews.

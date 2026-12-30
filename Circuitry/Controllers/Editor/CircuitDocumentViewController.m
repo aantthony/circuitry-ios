@@ -7,6 +7,7 @@
 //
 
 #import "CircuitDocumentViewController.h"
+#import "CircuitSounds.h"
 #import "StyleManager.h"
 #import <StoreKit/StoreKit.h>
 
@@ -688,6 +689,7 @@ static CGPoint hvrDragHereRight = {88,428};
         self.testResult = [test runAndSimulate:self.document.circuit];
         if (!self.testResult.passed) break;
     }
+    [CircuitSounds play:self.testResult.passed ? CircuitSoundSolved : CircuitSoundTryAgain];
     [self performSegueWithIdentifier:@"ShowTestResult" sender:self];
 }
 

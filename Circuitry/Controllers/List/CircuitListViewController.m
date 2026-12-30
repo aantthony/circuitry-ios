@@ -8,6 +8,7 @@
 
 #import "CircuitListViewController.h"
 #import "StyleManager.h"
+#import "CircuitSounds.h"
 #import "Viewport.h"
 
 #import "CircuitDocument.h"
@@ -402,10 +403,17 @@ static CGFloat LibraryMargin(CGFloat width) {
 
 - (UIMenu *)optionsMenu {
     __weak typeof(self) weakSelf = self;
+    UIImage *speaker = [UIImage systemImageNamed:CircuitSounds.enabled ? @"speaker.wave.2" : @"speaker.slash"];
+    UIAction *sounds = [UIAction actionWithTitle:@"Sound Effects" image:speaker identifier:nil handler:^(UIAction *action) {
+        CircuitSounds.enabled = !CircuitSounds.enabled;
+        weakSelf.navigationItem.rightBarButtonItem.menu = [weakSelf optionsMenu];
+    }];
+    sounds.state = CircuitSounds.enabled ? UIMenuElementStateOn : UIMenuElementStateOff;
     return [UIMenu menuWithChildren:@[
         [UIAction actionWithTitle:@"About Circuitry" image:[UIImage systemImageNamed:@"info.circle"] identifier:nil handler:^(UIAction *action) {
             [weakSelf performSegueWithIdentifier:@"ShowTutorialAgain" sender:action];
         }],
+        sounds,
         [UIAction actionWithTitle:@"Send Feedback" image:[UIImage systemImageNamed:@"envelope"] identifier:nil handler:^(UIAction *action) {
             [weakSelf showSendFeedback];
         }],

@@ -15,6 +15,12 @@
 #import "Viewport.h"
 #import "ViewController.h"
 #import "CircuitCollectionViewCell.h"
+#import "CircuitSounds.h"
+@import AVFoundation;
+
+@interface CircuitSounds (Testing)
++ (NSURL *)urlForSound:(CircuitSound)sound;
+@end
 
 @interface EditorTestViewController : ViewController
 @end
@@ -30,6 +36,38 @@
 @end
 
 @implementation MongoIDTest
+
+- (void)testEverySoundHasADistinctPlayableAsset {
+    NSMutableSet<NSURL *> *assets = [NSMutableSet set];
+    for (NSUInteger i = 0; i < CircuitSoundCount; i++) {
+        NSURL *url = [CircuitSounds urlForSound:i];
+        XCTAssertNotNil(url, @"Missing sound %lu", (unsigned long)i);
+        if (!url) continue;
+        [assets addObject:url];
+        NSError *error = nil;
+        AVAudioPlayer *player = [[AVAudioPlayer alloc] initWithContentsOfURL:url error:&error];
+        XCTAssertGreaterThan(player.duration, 0.0, @"%@ %@", url.lastPathComponent, error);
+    }
+    XCTAssertEqual(assets.count, (NSUInteger)CircuitSoundCount);
+}
+
+- (void)testSoundSettingIsReflectedInLibraryMenu {
+    BOOL original = CircuitSounds.enabled;
+    [self addTeardownBlock:^{ CircuitSounds.enabled = original; }];
+    CircuitSounds.enabled = NO;
+    for (NSNumber *enabled in @[@NO, @YES]) {
+        UINavigationController *navigation = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateInitialViewController];
+        UIViewController *library = navigation.topViewController;
+        [library loadViewIfNeeded];
+        UIMenu *menu = library.navigationItem.rightBarButtonItem.menu;
+        UIAction *sound = (UIAction *)[menu.children filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"title == 'Sound Effects'"]].firstObject;
+        XCTAssertNotNil(sound);
+        XCTAssertEqual(sound.state, enabled.boolValue ? UIMenuElementStateOn : UIMenuElementStateOff);
+        UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem primaryAction:sound];
+        [button sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+        XCTAssertEqual(CircuitSounds.enabled, !enabled.boolValue);
+    }
+}
 
 - (void)testPlaygroundUsesBlueGridOnlyWhenScreenshotIsMissing {
     UINavigationController *navigation = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateInitialViewController];
