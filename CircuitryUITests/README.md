@@ -55,14 +55,14 @@ The script runs only `testGenerateAppStoreScreenshots`, exports its screenshot
 attachments, and writes upload-ready PNG files to
 `build/app-store-screenshots/`:
 
-- `01-two-of-three.png`
+- `01-binary-adder.png`
 - `02-guided-problem.png`
 - `03-problems-overview.png`
-- `04-binary-multiplier.png`
+- `04-playground.png`
 
-The test forces English, skips the first-launch tutorial, and unlocks the problem
-list through launch-only defaults. It does not depend on a simulator's saved app
-state and does not change the defaults used by a normal app launch.
+The test captures English screens in portrait. It sets library progress through
+launch arguments, wires the binary adder and checks its answer. Each run creates
+a new “Compare Logic Gates” circuit in the simulator's Playground.
 
 The default destination is `iPad Pro 13-inch (M5)`. To use a differently named
 13-inch simulator or output directory, set either variable before running:

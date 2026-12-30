@@ -19,24 +19,6 @@
                             thenDragToCoordinate:[self point:target inApp:app]];
 }
 
-- (void)panCanvasRightBy:(CGFloat)distance inApp:(XCUIApplication *)app
-{
-    CGSize appSize = app.frame.size;
-    XCUICoordinate *start = [self point:CGVectorMake(appSize.width * 0.70,
-                                                     appSize.height * 0.65) inApp:app];
-    XCUICoordinate *end = [self point:CGVectorMake(appSize.width * 0.70 + distance,
-                                                   appSize.height * 0.65) inApp:app];
-    [start pressForDuration:0.1
-       thenDragToCoordinate:end
-               withVelocity:100.0
-        thenHoldForDuration:0.2];
-}
-
-- (void)panCanvasRightInApp:(XCUIApplication *)app
-{
-    [self panCanvasRightBy:115.0 inApp:app];
-}
-
 - (NSArray<NSValue *> *)portCenters:(XCUIApplication *)app
 {
     return [self portCenters:app canvasLeft:MAX(230.0, app.frame.size.width * 0.24)];
@@ -231,51 +213,70 @@
     XCTAssertEqual([app.images matchingIdentifier:@"TestResultMismatch"].count, 0u);
 }
 
-- (void)buildTwoOfThreeScreenshotCircuitInApp:(XCUIApplication *)app
+- (void)wireBinaryAdderInApp:(XCUIApplication *)app
 {
-    NSArray<NSValue *> *basePorts = [[self portCenters:app]
-        sortedArrayUsingComparator:^NSComparisonResult(NSValue *left, NSValue *right) {
-            CGVector a = left.CGVectorValue;
-            CGVector b = right.CGVectorValue;
-            if (a.dx < b.dx) return NSOrderedAscending;
-            if (a.dx > b.dx) return NSOrderedDescending;
-            return a.dy < b.dy ? NSOrderedAscending : NSOrderedDescending;
+    // The preplaced half adder has two switches, XOR and AND, then a four-bit display.
+    NSArray<NSValue *> *ports = [[self portCenters:app canvasLeft:0]
+        sortedArrayUsingComparator:^NSComparisonResult(NSValue *lhs, NSValue *rhs) {
+            CGVector a = lhs.CGVectorValue, b = rhs.CGVectorValue;
+            return a.dx == b.dx ? [@(a.dy) compare:@(b.dy)] : [@(a.dx) compare:@(b.dx)];
         }];
-    XCTAssertEqual(basePorts.count, 4u);
-    if (basePorts.count != 4) return;
+    XCTAssertEqual(ports.count, 12u);
+    for (NSUInteger i = 0; i < 2; i++) {
+        [self wireFrom:ports[i].CGVectorValue to:ports[2+i].CGVectorValue inApp:app];
+        [self wireFrom:ports[i].CGVectorValue to:ports[4+i].CGVectorValue inApp:app];
+        [self wireFrom:ports[6+i].CGVectorValue to:ports[8+i].CGVectorValue inApp:app];
+        CGVector input = ports[i].CGVectorValue;
+        [[self point:CGVectorMake(input.dx - 55, input.dy) inApp:app] tap];
+    }
 
-    NSArray<NSValue *> *inputs = [[basePorts subarrayWithRange:NSMakeRange(0, 3)]
-        sortedArrayUsingComparator:^NSComparisonResult(NSValue *top, NSValue *bottom) {
-            return top.CGVectorValue.dy < bottom.CGVectorValue.dy
-                ? NSOrderedAscending : NSOrderedDescending;
-        }];
-    CGVector a = inputs[0].CGVectorValue;
-    CGVector b = inputs[1].CGVectorValue;
-    CGVector output = basePorts.lastObject.CGVectorValue;
+    // Center the circuit above the instructions on a portrait iPad.
+    XCUICoordinate *start = [self point:CGVectorMake(480, 720) inApp:app];
+    [start pressForDuration:0.1 thenDragToCoordinate:[start coordinateWithOffset:CGVectorMake(164, 130)]
+               withVelocity:250 thenHoldForDuration:0.3];
+}
 
-    CGFloat gateX = a.dx + 90.0;
-    NSArray<NSValue *> *xorGate = [self createGateNamed:@"XOR" inputs:2 outputs:1
-                                               atOrigin:CGVectorMake(gateX, a.dy - 70.0) inApp:app];
-    NSArray<NSValue *> *andGate = [self createGateNamed:@"AND" inputs:2 outputs:1
-                                               atOrigin:CGVectorMake(gateX, b.dy + 90.0) inApp:app];
-    NSArray<NSValue *> *notGate = [self createGateNamed:@"NOT" inputs:1 outputs:1
-                                               atOrigin:CGVectorMake(gateX + 210.0, b.dy + 90.0) inApp:app];
-    if (xorGate.count != 3 || andGate.count != 3 || notGate.count != 2) return;
+- (void)placeTool:(NSString *)name at:(CGVector)point inApp:(XCUIApplication *)app
+{
+    XCUICoordinate *tool = [app.staticTexts[name] coordinateWithNormalizedOffset:CGVectorMake(0.5, 0.5)];
+    [tool pressForDuration:0.05 thenDragToCoordinate:[self point:point inApp:app]];
+}
 
-    [self wireFrom:a to:[xorGate[0] CGVectorValue] inApp:app];
-    [self wireFrom:b to:[xorGate[1] CGVectorValue] inApp:app];
-    [self wireFrom:[xorGate[2] CGVectorValue] to:output inApp:app];
+- (void)buildPlaygroundComparisonInApp:(XCUIApplication *)app
+{
+    [app.buttons[@"Playground"] tap];
+    [app.buttons[@"Add"] tap];
+    XCTAssertTrue([app.staticTexts[@"Toggle switch"] waitForExistenceWithTimeout:10]);
+    [app.navigationBars.staticTexts.firstMatch tap];
+    [app.textFields.firstMatch typeText:@"Compare Logic Gates\n"];
 
-    [self wireFrom:a to:[andGate[0] CGVectorValue] inApp:app];
-    [self wireFrom:b to:[andGate[1] CGVectorValue] inApp:app];
-    [self wireFrom:[andGate[2] CGVectorValue] to:[notGate[0] CGVectorValue] inApp:app];
-
-    [[self point:CGVectorMake(b.dx - 55.0, b.dy) inApp:app] tap];
-    [self panCanvasRightInApp:app];
-
-    XCUIElement *problemFooter = app.staticTexts[@"Problem #12 - Exactly Two of Three"];
-    XCTAssertTrue(problemFooter.hittable);
-    [problemFooter tap];
+    NSArray *gates = @[@"OR", @"AND", @"XOR"];
+    NSArray *lights = @[@"LED (Green)", @"LED (Red)", @"LED (Blue)"];
+    for (NSInteger i = 0; i < 2; i++) {
+        // Drag out horizontally first. A steep drag scrolls the component list.
+        CGVector start = CGVectorMake(355, 300);
+        [self placeTool:@"Toggle switch" at:start inApp:app];
+        [[self point:start inApp:app] pressForDuration:0.1
+            thenDragToCoordinate:[self point:CGVectorMake(355, 540 + 300*i) inApp:app]];
+    }
+    for (NSInteger i = 0; i < 3; i++) {
+        CGFloat y = 390 + 300*i;
+        [self placeTool:gates[i] at:CGVectorMake(635, y) inApp:app];
+        [self placeTool:lights[i] at:CGVectorMake(905, y) inApp:app];
+    }
+    NSArray *ports = [self portCenters:app];
+    XCTAssertEqual(ports.count, 14u);
+    for (NSInteger i = 0; i < 3; i++) {
+        CGFloat y = 390 + 300*i;
+        for (NSInteger j = 0; j < 2; j++) {
+            CGVector source = [self nearestPortTo:CGVectorMake(417, 540 + 300*j) inPorts:ports];
+            CGVector inlet = [self nearestPortTo:CGVectorMake(573, y - 17 + 33*j) inPorts:ports];
+            [self wireFrom:source to:inlet inApp:app];
+        }
+        [self wireFrom:[self nearestPortTo:CGVectorMake(697, y) inPorts:ports]
+                    to:[self nearestPortTo:CGVectorMake(843, y) inPorts:ports] inApp:app];
+    }
+    [[self point:CGVectorMake(355, 540) inApp:app] tap];
 }
 
 - (void)captureAppStoreScreenshotNamed:(NSString *)name inApp:(XCUIApplication *)app
@@ -454,32 +455,33 @@
 
 - (void)testGenerateAppStoreScreenshots
 {
+    self.continueAfterFailure = NO;
+    UIDeviceOrientation originalOrientation = XCUIDevice.sharedDevice.orientation;
+    [self addTeardownBlock:^{
+        XCUIDevice.sharedDevice.orientation = originalOrientation;
+    }];
+    XCUIDevice.sharedDevice.orientation = UIDeviceOrientationPortrait;
     XCUIApplication *app = [[XCUIApplication alloc] init];
-    app.launchArguments = @[
-        @"-AppleLanguages", @"(en)",
-        @"-AppleLocale", @"en_AU",
-        @"-openedBefore", @"YES",
-        @"-CurrentLevelIndex", @"999"
-    ];
+    NSArray *defaults = @[@"-AppleLanguages", @"(en)", @"-AppleLocale", @"en_AU",
+                          @"-openedBefore", @"YES", @"-CompletedProblemPaths", @"(001,002,003,004,005,006)"];
+    app.launchArguments = [defaults arrayByAddingObjectsFromArray:@[@"-AllProblemsUnlocked", @"NO"]];
     [self launchAppForScreenshots:app];
-
     [self captureAppStoreScreenshotNamed:@"03-problems-overview" inApp:app];
 
     [self openProblem:@"Connect an AND Gate" number:1 inApp:app];
+    [app.buttons[@"Got it! Awesome!"] tap];
     [self captureAppStoreScreenshotNamed:@"02-guided-problem" inApp:app];
-    [self launchAppForScreenshots:app];
 
-    [self openProblem:@"Exactly Two of Three" number:12 inApp:app];
-    [self buildTwoOfThreeScreenshotCircuitInApp:app];
-    [self captureAppStoreScreenshotNamed:@"01-two-of-three" inApp:app];
+    app.launchArguments = [defaults arrayByAddingObjectsFromArray:@[@"-AllProblemsUnlocked", @"YES"]];
     [self launchAppForScreenshots:app];
+    [self openProblem:@"Add Two Binary Digits" number:13 inApp:app];
+    [self wireBinaryAdderInApp:app];
+    [self captureAppStoreScreenshotNamed:@"01-binary-adder" inApp:app];
+    [self assertCheckerPasses:app];
 
-    [self openProblem:@"Multiply Two-Bit Numbers" number:17 inApp:app];
-    [self panCanvasRightBy:170.0 inApp:app];
-    XCUIElement *multiplierFooter = app.staticTexts[@"Problem #17 - Multiply Two-Bit Numbers"];
-    XCTAssertTrue(multiplierFooter.hittable);
-    [multiplierFooter tap];
-    [self captureAppStoreScreenshotNamed:@"04-binary-multiplier" inApp:app];
+    [self launchAppForScreenshots:app];
+    [self buildPlaygroundComparisonInApp:app];
+    [self captureAppStoreScreenshotNamed:@"04-playground" inApp:app];
 }
 
 - (void)testDismissAndReopenLibraryMenu
