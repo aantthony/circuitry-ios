@@ -14,6 +14,7 @@
 #import "CircuitDocument.h"
 #import "Viewport.h"
 #import "ViewController.h"
+#import "CircuitCollectionViewCell.h"
 
 @interface EditorTestViewController : ViewController
 @end
@@ -29,6 +30,20 @@
 @end
 
 @implementation MongoIDTest
+
+- (void)testLibraryCardTitleKeepsItsColorWhenPressed {
+    UINavigationController *navigation = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateInitialViewController];
+    UICollectionViewController *library = (UICollectionViewController *)navigation.topViewController;
+    UICollectionView *collection = library.collectionView;
+    for (NSString *identifier in @[@"CircuitListPrototypeCell", @"CircuitCreatePrototypeCell"]) {
+        CircuitCollectionViewCell *cell = [collection dequeueReusableCellWithReuseIdentifier:identifier
+            forIndexPath:[NSIndexPath indexPathForItem:0 inSection:0]];
+        cell.highlighted = YES;
+        UILabel *title = cell.textLabel;
+        XCTAssertNotNil(title);
+        XCTAssertEqualObjects(title.highlightedTextColor ?: title.textColor, title.textColor, @"%@", identifier);
+    }
+}
 
 - (void)testHistoryToolbarDisablesWhenUndoOrRedoIsExhausted {
     CircuitDocument *document = [[CircuitDocument alloc] initWithFileURL:[NSURL fileURLWithPath:@"/tmp/history-toolbar-test.circuit"]];

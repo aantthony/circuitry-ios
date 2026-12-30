@@ -1,3 +1,8 @@
+# Version 2.2 (build 307) TestFlight release notes
+
+- Playground filenames and the Create Circuit label stay visible when tapped.
+- Updated Legal & Attributions to use feedback@circuitry.io and removed the location from the credits.
+
 # Version 2.2 (build 306) TestFlight release notes
 
 - Drag a component straight from the sidebar to the canvas without holding first. Swipe vertically to scroll the list.
